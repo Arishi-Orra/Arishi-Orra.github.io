@@ -6,6 +6,7 @@ menu:
     name: Publications
     weight: 40
 share: false
+pager: false
 ---
 
 <h3>Journals</h3>

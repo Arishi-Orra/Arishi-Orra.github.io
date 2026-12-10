@@ -2,6 +2,7 @@
 title: "Achievements"
 type: page
 share: false
+pager: false
 menu:
   main:
     name: Achievements
