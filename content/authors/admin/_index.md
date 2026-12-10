@@ -84,6 +84,19 @@ education:
     #  - lorem ipsum dolor sit amet, consectetur adipiscing elit
     #  - lorem ipsum dolor sit amet, consectetur adipiscing elit
 work:
+  - position: Postdoctoral Researcher
+    company_name: ETH Zürich
+    company_url: 'https://people.math.ethz.ch/~arorra/'
+    company_logo: ''
+    # The page displays month and year only.
+    date_start: 2026-10-01
+    date_end: ''
+    summary: |
+      Department of Mathematics, affiliated with [RiskLab Switzerland](https://risklab.ethz.ch/) and the [ETH FinsureTech Hub](https://finsuretech.ethz.ch/). Supervisor: Prof. [Patrick Cheridito](https://people.math.ethz.ch/~patrickc/).
+
+      - Research risk-aware machine learning, with a focus on reinforcement learning for trading and portfolio optimization under market uncertainty.
+      - Co-lecturer for [Machine Learning in Finance & Insurance](https://people.math.ethz.ch/~patrickc/mlfi/) (Fall 2026).
+
   - position: Project Associate
     company_name: IIT Mandi
     company_url: ''
