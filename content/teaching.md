@@ -26,12 +26,8 @@ menu:
 
 ## ETH Zürich
 
-**Machine Learning in Finance & Insurance (401-3915-73L)**  
+**[Machine Learning in Finance & Insurance](https://people.math.ethz.ch/~patrickc/mlfi/)** (401-3915-73L)  
 Co-lecturer · Fall 2026
-
-I co-teach this graduate course on machine learning methods and their applications in finance and insurance. My contributions include lectures on tree-based methods and course projects on deep hedging and insurance claim frequency modeling.
-
-[Course website](https://people.math.ethz.ch/~patrickc/mlfi/)
 
 ## IIT Mandi
 
