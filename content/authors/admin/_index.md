@@ -57,10 +57,9 @@ education:
   - area: Ph.D. Computational Finance
     institution: Indian Institute of Technology Mandi
     date_start: 2021-08-07
-    date_end: 2026-08-21 # Dissertation defense date
+    date_end_year: 2026
     summary: |
       - **Dissertation**: *Robust and Adaptive Deep Reinforcement Learning Architectures for Financial Trading*
-      - **Defended**: 21 August 2026
       - **Supervisor**: Prof. [Manoj Thakur](https://som.iitmandi.ac.in/people/faculty/manoj-thakur)
 
   - area: M.Sc. in Applied Mathematics
