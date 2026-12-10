@@ -40,7 +40,7 @@ profiles:
   - icon: brands/github
     url: https://github.com/Arishi-Orra
   - icon: brands/linkedin
-    url: https://www.linkedin.com/in/arishi-orra-86a717189/
+    url: https://ch.linkedin.com/in/arishi-orra-phd-86a717189
   - icon: academicons/google-scholar
     url: https://scholar.google.com/citations?user=Pycsrt4AAAAJ&hl=en&oi=ao
   - icon: academicons/orcid
