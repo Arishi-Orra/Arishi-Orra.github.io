@@ -82,14 +82,18 @@
         </h3>
         <span class="block mb-2 text-sm font-normal leading-none text-gray-500 dark:text-gray-300">{{.institution}}</span>
         <time class="block mb-3 text-sm font-normal leading-none text-gray-500 dark:text-gray-300">
-          {{ if .date_start }}
-            {{ (time .date_start) | time.Format ($block.design.date_format | default "January 2006") }} –
+          {{ if .date_end_year }}
+            {{ with .date_start }}{{ (time .) | time.Format "2006" }} – {{ end }}{{ .date_end_year }}
+          {{ else }}
+            {{ if .date_start }}
+              {{ (time .date_start) | time.Format ($block.design.date_format | default "January 2006") }} –
+            {{ end }}
+            {{ if .date_end}}
+              {{ (time .date_end) | time.Format ($block.design.date_format | default "January 2006") }}
+            {{else}}
+              {{ i18n "present" | default "Present" }}
+            {{end}}
           {{ end }}
-          {{ if .date_end}}
-            {{ (time .date_end) | time.Format ($block.design.date_format | default "January 2006") }}
-          {{else}}
-            {{ i18n "present" | default "Present" }}
-          {{end}}
         </time>
         <div class="mb-4 text-base font-normal text-gray-500 dark:text-gray-300 prose prose-slate dark:prose-invert">{{.summary | $page.RenderString}}</div>
 
