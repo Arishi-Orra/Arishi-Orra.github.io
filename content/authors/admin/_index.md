@@ -20,12 +20,12 @@ superuser: true
 highlight_name: true
 
 # Role/position/tagline
-role: Ph.D. Scholar
+role: Postdoctoral Researcher
 
 # Organizations/Affiliations to display in Biography blox
 organizations:
-  - name: IIT Mandi
-    url: https://www.iitmandi.ac.in/
+  - name: ETH Zürich
+    url: https://people.math.ethz.ch/~arorra/
 
 # Social network links
 # Need to use another icon? Simply download the SVG icon to your `assets/media/icons/` folder.
@@ -148,4 +148,6 @@ languages:
 
 ## About Me
 
-I am a Ph.D. scholar at the [School of Mathematical & Statistical Sciences](https://smss.iitmandi.ac.in/index.php) at [IIT Mandi](https://www.iitmandi.ac.in/) under the supervision of Prof. [Manoj Thakur](https://som.iitmandi.ac.in/people/faculty/manoj-thakur), specializing in Deep Reinforcement Learning with applications in financial decision-making. My research focuses on developing intelligent trading agents and portfolio optimization models that adapt to dynamic market conditions using advanced machine learning techniques. I am passionate about algorithmic trading, financial modeling, and building real-world AI systems that bridge the gap between theory and practice.
+I am a postdoctoral researcher in the [Department of Mathematics at ETH Zürich](https://math.ethz.ch/), working under the supervision of Prof. [Patrick Cheridito](https://people.math.ethz.ch/~patrickc/). I am affiliated with [RiskLab Switzerland](https://risklab.ethz.ch/) and the [ETH FinsureTech Hub](https://finsuretech.ethz.ch/). My research focuses on risk-aware machine learning, particularly reinforcement learning for trading and portfolio optimization under market uncertainty.
+
+I completed my PhD at [IIT Mandi](https://www.iitmandi.ac.in/) in 2026 under the supervision of Prof. [Manoj Thakur](https://som.iitmandi.ac.in/people/faculty/manoj-thakur). My dissertation was titled *Robust and Adaptive Deep Reinforcement Learning Architectures for Financial Trading*.
