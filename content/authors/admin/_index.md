@@ -57,13 +57,12 @@ education:
   - area: Ph.D. Computational Finance
     institution: Indian Institute of Technology Mandi
     date_start: 2021-08-07
-    date_end: ''
-   # summary: |
-    #  Thesis on _Why LLMs are awesome_. Supervised by [Prof Joe Smith](https://example.com). Presented papers at 5 IEEE conferences with the contributions being published in 2 Springer journals.
-    # button:
-     # text: 'Read Thesis'
-     # url: 'https://example.com'
-     
+    date_end: 2026-08-21 # Dissertation defense date
+    summary: |
+      - **Dissertation**: *Robust and Adaptive Deep Reinforcement Learning Architectures for Financial Trading*
+      - **Defended**: 21 August 2026
+      - **Supervisor**: Prof. [Manoj Thakur](https://som.iitmandi.ac.in/people/faculty/manoj-thakur)
+
   - area: M.Sc. in Applied Mathematics
     institution: Indian Institute of Technology Mandi
     date_start: 2018-08-14
