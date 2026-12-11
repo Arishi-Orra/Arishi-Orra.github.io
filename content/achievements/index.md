@@ -25,7 +25,7 @@ menu:
 - **Symposium on Mathematics and Its Applications** · Poster presentation · IIT Mandi, 2025 · Best Poster Presentation Award
 - **[Indian Symposium on Machine Learning (IndoML)](https://indoml.in/2024/)** · Poster presentation · BITS Goa, 2024
 - **[ACM International Conference on AI in Finance (ICAIF)](https://ai-finance.org/icaif24/)** · Paper presentation (online), 2024 · [Paper](https://doi.org/10.1145/3677052.3698595)
-- **[International Conference on Soft Computing for Problem Solving (SocProS)](https://web.archive.org/web/20240629234401/https://www.socpros22.scrs.in/)** · Paper presentation (online) · IIT Mandi, 2022 · [Paper](https://doi.org/10.1007/978-981-19-6525-8_26)
+- **International Conference on Soft Computing for Problem Solving (SocProS)** · Paper presentation (online) · IIT Mandi, 2022 · [Paper](https://doi.org/10.1007/978-981-19-6525-8_26)
 
 ## Events attended
 
