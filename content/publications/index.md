@@ -7,6 +7,7 @@ menu:
     weight: 40
 share: false
 pager: false
+reading_time: false
 ---
 
 <h3>Journals</h3>
