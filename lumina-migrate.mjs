@@ -120,8 +120,30 @@ const contact=`<div class="contact-layout">
 <dl><dt>ETH (preferred)</dt><dd><a href="mailto:arishi.orra@math.ethz.ch">arishi.orra@math.ethz.ch</a></dd><dt>Personal</dt><dd><a href="${escape(gmail)}">${escape(gmail.slice(7))}</a></dd></dl>
 <p><a href="https://people.math.ethz.ch/~arorra/contact">ETH contact page</a></p></section>
 </div>`;
-const exp=(await Promise.all(person.work.map(async w=>`<article class="timeline-card" id="${slug(w.position)}"><div class="timeline-head"><div><h2>${escape(w.position.trim())}</h2><p><a href="${escape(w.company_url|| (w.company_name==='IIT Mandi'?'https://www.iitmandi.ac.in/':'https://www.tcs.com/'))}">${escape(w.company_name)}</a></p></div><p class="date-label">${date(w.date_start)} – ${date(w.date_end)}</p></div><div class="rich-text">${await md(w.summary.trim())}</div></article>`))).join('');
-const edu=(await Promise.all(person.education.map(async e=>`<article class="timeline-card" id="${slug(e.area)}"><div class="timeline-head"><div><h2>${escape(e.area)}</h2><p>${escape(e.institution)}</p></div><p class="date-label">${e.date_end_year ? String(e.date_start).slice(0,4)+' – '+e.date_end_year : date(e.date_start)+' – '+date(e.date_end)}</p></div><div class="rich-text">${await md(e.summary.trim())}</div></article>`))).join('');
+// Affiliation marks are from the institutions' own websites; TCS uses a plain text tile.
+const orgMarks={
+  'ETH Zürich':{image:'/uploads/institution-eth.svg',url:'https://ethz.ch/'},
+  'IIT Mandi':{image:'/uploads/institution-iit-mandi.png',url:'https://www.iitmandi.ac.in/'},
+  'Indian Institute of Technology Mandi':{image:'/uploads/institution-iit-mandi.png',url:'https://www.iitmandi.ac.in/'},
+  'University of Delhi':{image:'/uploads/institution-delhi.png',url:'https://www.du.ac.in/'},
+  'Tata Consultancy Services':{initials:'TCS',url:'https://www.tcs.com/'},
+};
+const mark=name=>{const v=orgMarks[name];return v?.image
+  ? `<span class="org-tile"><img src="${v.image}" alt="" width="84" height="52" decoding="async"></span>`
+  : `<span class="org-tile org-initials" aria-hidden="true">${escape(v?.initials??name.slice(0,2))}</span>`;};
+const expEntries=await Promise.all(person.work.map(async w=>`<article class="experience-entry" id="${slug(w.position)}">
+ ${mark(w.company_name)}<div class="affiliation-details"><h2>${escape(w.position.trim())}</h2>
+ <p class="affiliation-meta"><a href="${escape(w.company_url||orgMarks[w.company_name].url)}">${escape(w.company_name)}</a><span class="affiliation-dates">${date(w.date_start)} – ${date(w.date_end)}</span></p>
+ <div class="rich-text">${await md(w.summary.trim())}</div></div></article>`));
+const exp=`<div class="experience-list">${expEntries.join('')}</div>`;
+const eduEntries=await Promise.all(person.education.map(async e=>{
+ const summary=e.summary.replace(/<!--[\s\S]*?-->/g,'').trim();
+ return `<article class="degree-card" id="${slug(e.area)}"><header class="degree-header">${mark(e.institution)}
+ <div class="affiliation-details"><p class="degree-institution"><a href="${escape(orgMarks[e.institution].url)}">${escape(e.institution)}</a></p><h2>${escape(e.area)}</h2>
+ <p class="affiliation-dates">${date(e.date_start)} – ${date(e.date_end)}</p></div></header>
+ ${summary?`<div class="rich-text degree-summary">${await md(summary)}</div>`:''}</article>`;
+}));
+const edu=`<div class="degree-list">${eduEntries.join('')}</div>`;
 // Source figures, preserved as published images or crops of the figure only.
 // Figure attribution and license information are kept on a separate page.
 const figureRecords = [
@@ -250,6 +272,28 @@ await writeFile('src/styles/arishi.css',`
 .education-summary li{font-size:.91rem;color:var(--color-text-secondary)} .education-summary strong{color:var(--color-text)}
 .arishi-page-header{padding-bottom:.7rem;margin-bottom:1.65rem}
 .timeline-card{margin-bottom:1rem;padding:1.1rem 1.35rem;border:1px solid var(--color-border);border-radius:.7rem;background:var(--color-card-bg);scroll-margin-top:5rem}.timeline-card .rich-text{margin-top:.7rem}.timeline-card h2{line-height:1.15}
+.experience-list,.degree-list{max-width:57rem}
+.experience-list,.degree-card{border:1px solid var(--color-border);border-radius:.82rem;background:var(--color-card-bg)}
+.experience-list{padding:0 clamp(1rem,3vw,1.6rem)}
+.experience-entry,.degree-header{display:grid;grid-template-columns:6rem minmax(0,1fr);gap:.85rem 1.15rem;align-items:start}
+.experience-entry{padding:1.2rem 0;scroll-margin-top:5rem}
+.experience-entry+.experience-entry{border-top:1px solid var(--color-border)}
+.degree-list{display:grid;gap:.8rem}
+.degree-card{padding:1rem clamp(1rem,3vw,1.4rem);scroll-margin-top:5rem}
+.org-tile{width:6rem;height:3.85rem;display:grid;place-items:center;box-sizing:border-box;padding:.4rem .36rem;background:#fff;border:1px solid #dce3df;border-radius:.5rem}
+.org-tile img{width:100%;height:100%;min-height:0;object-fit:contain;display:block}
+.org-initials{font:700 .9rem/1 Inter,system-ui,sans-serif;letter-spacing:.08em;color:#175b55;background:#edf5f1}
+.affiliation-details{min-width:0}
+[data-theme="elegant"] .affiliation-details h2{font-size:clamp(1.15rem,2.6vw,1.55rem);line-height:1.22;margin:0 0 .24rem}
+.affiliation-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:.18rem .7rem;margin:0}
+.affiliation-meta a,.degree-institution a{color:var(--color-accent);font-weight:650;text-underline-offset:.2em}
+.affiliation-meta a:hover,.degree-institution a:hover{text-decoration:underline}
+.affiliation-dates{font-size:.85rem;color:var(--color-text-secondary)}
+.degree-institution{font-size:.9rem;margin:0 0 .22rem}
+.experience-entry .rich-text{margin-top:.65rem}
+.degree-summary{margin:.7rem 0 0 7.15rem;border-top:1px solid var(--color-border);padding-top:.45rem}
+.experience-entry .rich-text p:last-child,.experience-entry .rich-text ul:last-child,.degree-summary .rich-text p:last-child{margin-bottom:0}
+@media(max-width:620px){.experience-entry,.degree-header{grid-template-columns:4.2rem minmax(0,1fr);gap:.65rem}.org-tile{width:4.2rem;height:3.15rem;padding:.25rem}.degree-summary{margin-left:0}.experience-entry .rich-text{overflow-wrap:anywhere}}
 .publication-list,.grouped-list{max-width:55rem}.publication-list ol li{padding:.55rem .15rem .7rem;border-bottom:1px solid var(--color-border)}.publication-list li a{font-weight:650}
 .publication-list li span{font-style:italic}.grouped-list h2,.publication-list h2{color:var(--color-text)}
 .search-trigger{font:600 .83rem/1 Inter,system-ui,sans-serif;min-height:42px;padding:.55rem;color:var(--color-accent)}

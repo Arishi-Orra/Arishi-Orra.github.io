@@ -32,6 +32,11 @@ assert(home.includes('/experience/#postdoctoral-researcher') && html['experience
 includes('experience/', ['Postdoctoral Researcher','October 2026','Project Associate','Tata Consultancy Services']);
 includes('education/', ['Ph.D. in Quantitative Finance','M.Sc. in Applied Mathematics','University of Delhi','Robust and Adaptive Deep Reinforcement Learning Architectures for Financial Trading']);
 assert(/id="ph-d-in-quantitative-finance"[^]*?August 2021 – August 2026/.test(html['education/']));
+assert.equal((html['experience/'].match(/class="experience-entry"/g)||[]).length,3);
+assert.equal((html['education/'].match(/class="degree-card"/g)||[]).length,3);
+assert(html['experience/'].includes('/uploads/institution-eth.svg') && html['experience/'].includes('org-initials'));
+assert(html['education/'].includes('/uploads/institution-delhi.png'));
+for(const route of ['experience/','education/']) assert(html[route].includes('/uploads/institution-iit-mandi.png'));
 includes('teaching/', ['id="iit-mandi"','401-3915-73L','cas-ml-in-finance-and-insurance','MA-524','IC-112','IC-113','IC-252','DS-402','DS-401','CS-208','EE-530']);
 includes('publications/', ['id="journals"','id="conferences-and-workshops"','id="preprints"','10.1109/TETCI.2026.3738634','2608.15841']);
 assert.equal((html['publications/'].match(/<li>/g)||[]).length,13);
