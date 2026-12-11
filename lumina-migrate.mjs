@@ -1,0 +1,171 @@
+/*
+ * Arishi Orra's Lumina overlay. Run inside the pinned Lumina checkout:
+ * node migrate.mjs /absolute/path/to/Arishi-Orra.github.io
+ * The editable site data stays in Hugo's existing content/ and static/uploads/.
+ */
+import { readFile, writeFile, mkdir, cp, rm, readdir } from 'node:fs/promises';
+import path from 'node:path';
+import yaml from 'yaml';
+import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import assert from 'node:assert/strict';
+
+const root = path.resolve(process.argv[2] ?? '..');
+const get = p => readFile(path.join(root, p), 'utf8');
+const split = s => {
+  const match = s.match(/^---\s*\n([\s\S]*?)\n---[ \t]*\n([\s\S]*)$/);
+  assert(match, 'Expected a page with YAML front matter');
+  return [yaml.parse(match[1]), match[2].trim()];
+};
+const [person, about] = split(await get('content/authors/admin/_index.md'));
+const [teaching, publications, conferences] = await Promise.all(
+  ['teaching.md', 'publications/index.md', 'achievements/index.md'].map(async f => split(await get('content/'+f))[1])
+);
+const markdown = await createMarkdownProcessor({ syntaxHighlight: false });
+const md = async s => (await markdown.render(s)).code;
+const escape = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const sanitizeSource = s => s.replace(/<style\b[\s\S]*?<\/style>/gi,'')
+  .replace(/<div id="teaching-content">|<\/div>\s*$/gi,'')
+  .replace(/\sstyle="[^"]*"/gi,'').trim();
+const body = s => md(sanitizeSource(s));
+const date = s => s ? new Intl.DateTimeFormat('en',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(s)) : 'Present';
+const slug = s => s.toLowerCase().normalize('NFKD').replace(/\p{Diacritic}/gu,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const titles = {
+  '/':'About','/experience/':'Experience','/education/':'Education','/teaching/':'Teaching',
+  '/publications/':'Publications','/conferences/':'Conferences & Workshops',
+};
+const academicPdf = '/uploads/CV_Corporate.pdf';
+const quantPdf = '/uploads/Quant_Resume.pdf';
+const ethMail = 'arishi.orra@math.ethz.ch';
+const oldProfiles=person.profiles;
+const social = Object.fromEntries(Object.entries({
+  google_scholar: 'academicons/google-scholar', github: 'brands/github',
+  linkedin: 'brands/linkedin', orcid: 'academicons/orcid',
+}).map(([key,icon]) => [key,oldProfiles.find(p=>p.icon===icon)?.url ?? '']));
+const gmail = oldProfiles.find(p=>p.icon==='at-symbol')?.url;
+assert(gmail?.startsWith('mailto:'));
+const config = {
+  site:{title:person.title,description:'Postdoctoral researcher at ETH Zürich. Reinforcement learning for equity trading, portfolio optimization, and downside risk.',url:'https://arishi-orra.github.io',language:'en'},
+  profile:{name:person.title,position:person.role,affiliation:'Department of Mathematics',university:'ETH Zürich',email:ethMail,avatar:'/images/arishi-orra.jpg',bio_short:'Reinforcement learning for trading and portfolio optimization.'},
+  social, pages:{about:true,experience:true,education:true,teaching:true,publications:true,conferences:true},
+  theme:{cursor_spotlight:false,style:'elegant',palette:'emerald',random_theme:false,avatars:[]},
+};
+await writeFile('site.config.yml',yaml.stringify(config));
+let astro = await readFile('astro.config.mjs','utf8');
+astro=astro.replace("site: 'https://yy-gx.github.io',\n  base: '/Lumina',","site: 'https://arishi-orra.github.io',\n  trailingSlash: 'always',");
+assert(!astro.includes("base: '/Lumina'")); await writeFile('astro.config.mjs',astro);
+
+async function edit(file,transform){const before=await readFile(file,'utf8'); const after=transform(before);assert(after!==before,'No edits for '+file);await writeFile(file,after);}
+await edit('src/lib/config.ts',s=>s.replace("about: { path: '/', label: 'About' },",Object.entries(titles).filter(([p])=>p!=='/publications/' && p!=='/teaching/').map(([p,t])=>`    ${p==='/'?'about':p.slice(1,-1)}: { path: '${p}', label: '${t}' },`).join('\n')).replace("path: '/publications',","path: '/publications/',").replace("path: '/teaching',","path: '/teaching/',"));
+await edit('src/components/layout/Navbar.astro',s=>s.replace("import ThemePicker from '../ui/ThemePicker.astro';\n",'').replaceAll('md:','lg:').replaceAll('<ThemePicker />','<button type="button" data-open-search class="search-trigger" aria-label="Search this site">Search</button>').replaceAll('currentPath ===', 'currentPath ==='));
+await edit('src/components/layout/BaseLayout.astro',s=>s.replace('  <link rel="alternate" type="application/rss+xml" title={config.site.title} href="/rss.xml" />','  <link rel="canonical" href={Astro.url.href} />\n  <meta property="og:image" content={new URL(config.profile.avatar, config.site.url).href} />').replace("import '@styles/prose.css';","import '@styles/prose.css';\nimport '@styles/arishi.css';"));
+await writeFile('src/components/layout/Footer.astro',`<footer class="mt-10"><div class="section-divider"></div><div class="max-w-6xl mx-auto px-4 py-6 text-sm text-[var(--color-text-secondary)]">© {new Date().getFullYear()} Arishi Orra · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a> · Built with <a href="https://github.com/YY-GX/Lumina">Lumina</a></div></footer>\n`);
+await mkdir('public/images',{recursive:true});
+await cp(path.join(root,'content/authors/admin/avatar.jpg'),'public/images/arishi-orra.jpg');
+await cp(path.join(root,'static/uploads'),'public/uploads',{recursive:true,force:true});
+await rm('public/images/avatar.svg',{force:true});
+await rm('public/content',{recursive:true,force:true});
+await rm('public/favicon.ico',{force:true});
+await writeFile('public/favicon.svg','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="#175b55"/><text x="32" y="40" text-anchor="middle" font-family="Georgia,serif" font-size="25" fill="#fff">AO</text></svg>\n');
+await writeFile('public/robots.txt','User-agent: *\nAllow: /\nSitemap: https://arishi-orra.github.io/sitemap-index.xml\n');
+await rm('src/content', {recursive:true,force:true});
+await mkdir('src/content', {recursive:true});
+for(const f of await readdir('src/pages')) await rm(path.join('src/pages',f),{recursive:true,force:true});
+const buttons=`<div class="cv-buttons" aria-label="Download a CV"><a class="cv-primary" href="${academicPdf}">Academic CV <span aria-hidden="true">↗</span></a><a class="cv-secondary" href="${quantPdf}">Quant Résumé <span aria-hidden="true">↗</span></a></div>`;
+const links = [['ETH homepage',person.organizations[0].url],['Google Scholar',social.google_scholar],['GitHub',social.github],['LinkedIn',social.linkedin],['ORCID',social.orcid],['Gmail',gmail]]
+ .filter(([,u])=>u).map(([label,u])=>`<a href="${escape(u)}">${escape(label)}</a>`).join('');
+const bio = await md(about.replace(/^## About Me\s*/,''));
+const interests=person.interests.map(x=>`<li>${escape(x)}</li>`).join('');
+const hero=`<section class="profile-card" aria-labelledby="profile-name">
+<div class="profile-photo"><img src="/images/arishi-orra.jpg" alt="Portrait of Arishi Orra" width="250" height="250" fetchpriority="high"></div>
+<div class="profile-content"><p class="eyebrow">ETH Zürich · Department of Mathematics</p><h1 id="profile-name">Arishi Orra</h1>
+<p class="profile-role">Postdoctoral Researcher</p>${buttons}
+<div class="profile-links" aria-label="Profiles and contact">${links}</div>
+</div></section>
+<section class="bio-panel"><h2 id="about-me">About me</h2><div class="rich-text">${bio}</div></section>
+<section class="bio-panel"><h2 id="research-interests">Research interests</h2><ul class="interest-list">${interests}</ul></section>
+<section class="bio-panel education-summary"><div><h2 id="education">Education</h2><a href="/education/">View details →</a></div><ul>${person.education.map(x=>`<li><strong>${escape(x.area)}</strong><br>${escape(x.institution)}</li>`).join('')}</ul></section>`;
+const exp=(await Promise.all(person.work.map(async w=>`<article class="timeline-card" id="${slug(w.position)}"><div class="timeline-head"><div><h2>${escape(w.position.trim())}</h2><p><a href="${escape(w.company_url|| (w.company_name==='IIT Mandi'?'https://www.iitmandi.ac.in/':'https://www.tcs.com/'))}">${escape(w.company_name)}</a></p></div><p class="date-label">${date(w.date_start)} – ${date(w.date_end)}</p></div><div class="rich-text">${await md(w.summary.trim())}</div></article>`))).join('');
+const edu=(await Promise.all(person.education.map(async e=>`<article class="timeline-card" id="${slug(e.area)}"><div class="timeline-head"><div><h2>${escape(e.area)}</h2><p>${escape(e.institution)}</p></div><p class="date-label">${e.date_end_year ? String(e.date_start).slice(0,4)+' – '+e.date_end_year : date(e.date_start)+' – '+date(e.date_end)}</p></div><div class="rich-text">${await md(e.summary.trim())}</div></article>`))).join('');
+const pub=(await body(publications)).replace(/<h3>([^<]+)<\/h3>/g,(_,v)=>`<h2 id="${slug(v)}">${v}</h2>`);
+const course=(await body(teaching)).replace('id="eth-zürich"','id="eth-zurich"');
+const conf=await body(conferences);
+const pages = [
+  ['index','',hero],['experience','Experience',exp],['education','Education',edu],
+  ['teaching','Teaching',`<div class="rich-text grouped-list">${course}</div>`],
+  ['publications','Publications',`<div class="rich-text publication-list">${pub}</div>`],
+  ['conferences','Conferences & Workshops',`<div class="rich-text grouped-list">${conf}</div>`],
+];
+for(const [file,title,fragment] of pages){
+ const p=title?`<div class="page-header arishi-page-header"><h1>${escape(title)}</h1></div>`:'';
+ const template=`---\nimport BaseLayout from '@components/layout/BaseLayout.astro';\nconst markup = ${JSON.stringify(p+fragment)};\n---\n<BaseLayout${title?' title='+JSON.stringify(title):''}><Fragment set:html={markup} /></BaseLayout>\n`;
+ await writeFile('src/pages/'+file+'.astro',template);
+}
+await writeFile('src/pages/404.astro',`---\nimport BaseLayout from '@components/layout/BaseLayout.astro';\n---\n<BaseLayout title="Page not found"><h1>Page not found</h1><p><a href="/">Return to the homepage</a></p></BaseLayout>\n`);
+await mkdir('public/achievements',{recursive:true});
+await writeFile('public/achievements/index.html','<!doctype html><meta charset="utf-8"><title>Conferences and Workshops</title><link rel="canonical" href="https://arishi-orra.github.io/conferences/"><meta http-equiv="refresh" content="0; url=/conferences/"><a href="/conferences/">Conferences and Workshops</a>\n');
+const index=pages.map(([f,title,text])=>({title:title||'About',href:f==='index'?'/':'/'+f+'/',terms:text.replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim()}));
+await writeFile('src/content/arishi-search.json',JSON.stringify(index));
+await writeFile('src/components/ui/SearchPalette.astro',`---
+---
+<dialog id="site-search" aria-labelledby="site-search-title">
+  <form method="dialog"><button type="submit" aria-label="Close search">Close</button></form>
+  <h2 id="site-search-title">Search this site</h2>
+  <label class="sr-only" for="site-search-input">Search by name, topic, course, or publication</label>
+  <input id="site-search-input" type="search" placeholder="Try “calculus” or “portfolio”" autofocus>
+  <ul id="site-search-results" aria-live="polite"></ul>
+</dialog>
+<script>
+  import records from '../../content/arishi-search.json';
+  document.addEventListener('astro:page-load', ()=>{
+    const dialog=document.querySelector<HTMLDialogElement>('#site-search');
+    const input=document.querySelector<HTMLInputElement>('#site-search-input');
+    const results=document.querySelector<HTMLUListElement>('#site-search-results');
+    if (!dialog || !input || !results || dialog.dataset.bound) return;
+    dialog.dataset.bound='true';
+    let opener:HTMLElement|null=null;
+    function refresh(){
+      const terms=input!.value.toLowerCase().trim().split(/\\s+/).filter(Boolean);
+      const hits=records.filter(p=>terms.every(t=>(p.title+' '+p.terms).toLowerCase().includes(t)));
+      results!.replaceChildren();
+      for(const p of hits){const li=document.createElement('li');const link=document.createElement('a');link.textContent=p.title;link.href=p.href;li.append(link);results!.append(li);}
+      if(!hits.length){const li=document.createElement('li');li.textContent='No matching pages.';results!.append(li);}
+    }
+    document.querySelectorAll<HTMLElement>('[data-open-search]').forEach(e=>e.addEventListener('click',()=>{opener=e;input.value='';refresh();dialog.showModal();input.focus();}));
+    input.addEventListener('input',refresh);
+    dialog.addEventListener('close',()=>opener?.focus());
+  });
+</script>
+`);
+await writeFile('src/styles/arishi.css',`
+[data-theme="elegant"][data-palette="emerald"] {--color-bg:#f9f8f3;--color-card-bg:#fffefa;--color-text:#202b30;--color-text-secondary:#495a5d;--color-accent:#175b55;--color-accent-hover:#104743;--color-border:#d9e4de;--color-glass:rgba(249,248,243,.94);--color-glass-border:#d9e4de}
+[data-theme="elegant"][data-palette="emerald"].dark {--color-bg:#182321;--color-card-bg:#21302d;--color-text:#f0f3eb;--color-text-secondary:#bfcdc5;--color-accent:#9ce0ce;--color-accent-hover:#c6f5e6;--color-border:#3d524d;--color-glass:rgba(24,35,33,.94);--color-glass-border:#3d524d}
+#main-content {max-width:67rem}
+.profile-card{display:grid;grid-template-columns:13rem minmax(0,1fr);gap:clamp(1.5rem,5vw,4rem);align-items:center;padding:clamp(1.15rem,4vw,2.8rem);background:var(--color-card-bg);border:1px solid var(--color-border);border-radius:1.15rem;box-shadow:var(--shadow-sm)}
+.profile-photo img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:center top;border-radius:.65rem}
+#profile-name{font-size:clamp(3.05rem,7.4vw,5.1rem);line-height:.95;letter-spacing:-.025em;margin:.32rem 0 .55rem;color:var(--color-text)}
+.eyebrow,.date-label{font:600 .79rem/1.45 Inter,system-ui,sans-serif;color:var(--color-accent);letter-spacing:.035em}
+.profile-role{color:var(--color-text-secondary);font-size:1.13rem;margin-bottom:1.13rem}
+.cv-buttons,.profile-links{display:flex;flex-wrap:wrap;gap:.65rem}
+.cv-buttons a{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;font:600 .875rem/1.4 Inter,system-ui,sans-serif;padding:.6rem .85rem;border:1px solid var(--color-accent);border-radius:.5rem;text-decoration:none}
+.cv-primary{background:#175b55;color:white!important}.cv-primary:hover{background:#104743}.cv-secondary{color:var(--color-accent)}.cv-secondary:hover{background:var(--color-border)}
+.profile-links{margin-top:1rem;gap:.35rem 1rem;font:500 .86rem/1.5 Inter,system-ui,sans-serif;color:var(--color-text-secondary)}
+.profile-links a,.rich-text a,.education-summary a,.timeline-head a,footer a,#site-search a{text-decoration:underline;text-underline-offset:.2em;color:var(--color-accent);overflow-wrap:anywhere}
+.bio-panel{padding:1.4rem 0;border-bottom:1px solid var(--color-border);max-width:57rem;margin-inline:auto}
+.bio-panel h2{margin-bottom:.45rem}.rich-text p{margin-bottom:.75rem}.rich-text h2{margin:1.6rem 0 .55rem;scroll-margin-top:5.25rem}
+.rich-text ul{padding-left:1.2rem;list-style:disc}.rich-text ol{padding-left:1.4rem;list-style:decimal}.rich-text li{padding-left:.15rem;margin:.55rem 0}
+.interest-list{display:flex;flex-wrap:wrap;gap:.5rem 1rem;color:var(--color-text-secondary);font:500 .87rem/1.5 Inter,system-ui,sans-serif}
+.interest-list li{border:1px solid var(--color-border);border-radius:100rem;padding:.36rem .72rem}
+.education-summary>div,.timeline-head{display:flex;justify-content:space-between;gap:.5rem 1.25rem;flex-wrap:wrap;align-items:baseline}
+.education-summary ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:.55rem}
+.education-summary li{font-size:.91rem;color:var(--color-text-secondary)} .education-summary strong{color:var(--color-text)}
+.arishi-page-header{padding-bottom:.7rem;margin-bottom:1.65rem}
+.timeline-card{margin-bottom:1rem;padding:1.1rem 1.35rem;border:1px solid var(--color-border);border-radius:.7rem;background:var(--color-card-bg);scroll-margin-top:5rem}.timeline-card .rich-text{margin-top:.7rem}.timeline-card h2{line-height:1.15}
+.publication-list,.grouped-list{max-width:55rem}.publication-list ol li{padding:.55rem .15rem .7rem;border-bottom:1px solid var(--color-border)}.publication-list li a{font-weight:650}
+.publication-list li span{font-style:italic}.grouped-list h2,.publication-list h2{color:var(--color-text)}
+.search-trigger{font:600 .83rem/1 Inter,system-ui,sans-serif;min-height:42px;padding:.55rem;color:var(--color-accent)}
+#site-search{background:var(--color-card-bg);color:var(--color-text);max-width:32rem;width:calc(100% - 2rem);margin:auto;border:1px solid var(--color-border);border-radius:.8rem;padding:1.25rem}
+#site-search::backdrop{background:#0008}#site-search form{float:right}#site-search input{width:100%;padding:.6rem;border:1px solid var(--color-border);border-radius:.4rem;margin:.6rem 0}#site-search li{padding:.35rem}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--color-accent);outline-offset:3px}
+@media(max-width:650px){.profile-card{grid-template-columns:1fr;gap:1rem}.profile-photo{width:8.25rem}.education-summary ul{grid-template-columns:1fr;gap:.6rem}}
+`);
+console.log('Lumina overlay generated from the current site source.');
