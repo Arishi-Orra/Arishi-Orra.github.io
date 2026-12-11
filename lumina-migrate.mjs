@@ -57,6 +57,22 @@ assert(!astro.includes("base: '/Lumina'")); await writeFile('astro.config.mjs',a
 async function edit(file,transform){const before=await readFile(file,'utf8'); const after=transform(before);assert(after!==before,'No edits for '+file);await writeFile(file,after);}
 await edit('src/lib/config.ts',s=>s.replace("about: { path: '/', label: 'About' },",Object.entries(titles).filter(([p])=>p!=='/publications/' && p!=='/teaching/').map(([p,t])=>`    ${p==='/'?'about':p.slice(1,-1)}: { path: '${p}', label: '${t}' },`).join('\n')).replace("path: '/publications',","path: '/publications/',").replace("path: '/teaching',","path: '/teaching/',"));
 await edit('src/components/layout/Navbar.astro',s=>s.replace("import ThemePicker from '../ui/ThemePicker.astro';\n",'').replaceAll('md:','lg:').replaceAll('<ThemePicker />','<button type="button" data-open-search class="search-trigger" aria-label="Search this site">Search</button>').replaceAll('currentPath ===', 'currentPath ==='));
+await edit('src/components/ui/ThemeToggle.astro', s=>s.replace('id="theme-toggle"','data-theme-toggle').replace(/<script>[\s\S]*?<\/script>/, `<script>
+  document.addEventListener('astro:page-load', () => {
+    const toggles = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+    const sync = () => toggles.forEach(toggle => toggle.setAttribute('aria-pressed', String(document.documentElement.classList.contains('dark'))));
+    sync();
+    toggles.forEach(toggle => {
+      if(toggle.dataset.bound) return;
+      toggle.dataset.bound = 'true';
+      toggle.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        sync();
+      });
+    });
+  });
+</script>`));
 await edit('src/components/layout/BaseLayout.astro',s=>s.replace('  <link rel="alternate" type="application/rss+xml" title={config.site.title} href="/rss.xml" />','  <link rel="canonical" href={Astro.url.href} />\n  <meta property="og:image" content={new URL(config.profile.avatar, config.site.url).href} />').replace("import '@styles/prose.css';","import '@styles/prose.css';\nimport '@styles/arishi.css';"));
 await writeFile('src/components/layout/Footer.astro',`<footer class="mt-10"><div class="section-divider"></div><div class="max-w-6xl mx-auto px-4 py-6 text-sm text-[var(--color-text-secondary)]">© {new Date().getFullYear()} Arishi Orra · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a> · Built with <a href="https://github.com/YY-GX/Lumina">Lumina</a></div></footer>\n`);
 await mkdir('public/images',{recursive:true});
