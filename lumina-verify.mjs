@@ -19,6 +19,10 @@ includes('education/', ['Ph.D. in Quantitative Finance','M.Sc. in Applied Mathem
 includes('teaching/', ['id="iit-mandi"','401-3915-73L','cas-ml-in-finance-and-insurance','MA-524','IC-112','IC-113','IC-252','DS-402','DS-401','CS-208','EE-530']);
 includes('publications/', ['id="journals"','id="conferences-and-workshops"','id="preprints"','10.1109/TETCI.2026.3738634','2608.15841']);
 assert.equal((html['publications/'].match(/<li>/g)||[]).length,13);
+const publicationFigures=[...html['publications/'].matchAll(/<img src="(\/images\/publications\/[^"]+)"/g)].map(m=>m[1]);
+assert.equal(new Set(publicationFigures).size,13,'One distinct original figure per current publication');
+assert(html['publications/'].includes('they do not show measured results'));
+
 includes('conferences/', ['id="presentations"','id="events-attended"','https://www.ieor.iitb.ac.in/lso2025/','Best Poster Presentation Award','https://doi.org/10.1007/978-981-19-6525-8_26']);
 for(const banned of ['socpros22.scrs.in','RAMD_GIAN_Brochure','himanshu-choudhary-1199','On this page']) assert(!html['conferences/'].includes(banned),banned);
 assert.equal((html['conferences/'].match(/<li>/g)||[]).length,12);
