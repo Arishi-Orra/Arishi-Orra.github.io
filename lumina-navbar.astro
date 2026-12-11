@@ -15,8 +15,8 @@ const links = {
   contact: {url: '/contact/', label: 'Contact'},
 };
 const groups = [
-  {label: 'Research', direct: links.publications, children: [links.publications, links.conferences]},
-  {label: 'Background', direct: null, children: [links.experience, links.education]},
+  {label: 'Research', children: [links.publications, links.conferences]},
+  {label: 'Background', children: [links.experience, links.education]},
 ];
 ---
 <nav class="glass sticky top-0 z-50 border-b border-[var(--color-glass-border)]" aria-label="Main navigation" data-site-nav transition:animate="none">
@@ -33,10 +33,9 @@ const groups = [
       <a class="nav-link" href={links.home.url} aria-current={active(links.home.url) ? 'page' : undefined}>{links.home.label}</a>
       {groups.map(group => (
         <div class:list={['nav-group', group.children.some(link => active(link.url)) && 'nav-group-active']}>
-          {group.direct && <a class="nav-link" href={group.direct.url} aria-current={active(group.direct.url) ? 'page' : undefined}>{group.label}</a>}
           <details data-nav-group name="site-navigation">
-            <summary class:list={['nav-link', group.direct && 'nav-arrow']} aria-label={group.direct ? 'Show Research pages' : undefined}>
-              {!group.direct && <span>{group.label}</span>}
+            <summary class="nav-link">
+              <span>{group.label}</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div class="nav-submenu">
@@ -57,17 +56,13 @@ const groups = [
   .nav-mobile-toggle{grid-column:3;grid-row:1;display:grid;place-items:center;min-width:2.5rem;min-height:2.5rem;border-radius:.5rem;color:var(--color-text-secondary);cursor:pointer}
   .nav-links{grid-column:1/-1;grid-row:2;display:none;padding-bottom:.75rem}
   .nav-mobile-toggle[aria-expanded=true]+.nav-links{display:grid;gap:.2rem;max-height:calc(100dvh - 4rem);overflow:auto}
+  .nav-group details{width:100%}
   .nav-group{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:0;border-radius:.5rem}
-  .nav-group:has(.nav-arrow) details{position:static}
-  .nav-group details:not(:has(.nav-arrow)){width:100%}
   .nav-link{display:flex;align-items:center;gap:.4rem;padding:.55rem .65rem;border-radius:.5rem;color:var(--color-text-secondary);font-size:.875rem;font-weight:500;white-space:nowrap;text-decoration:none}
   .nav-link:hover,.nav-mobile-toggle:hover{background:var(--color-border);color:var(--color-text)}
   .nav-link[aria-current=page],.nav-group-active>.nav-link,.nav-group-active>details>summary{color:var(--color-accent);background:color-mix(in srgb,var(--color-accent) 10%,transparent)}
   summary.nav-link{cursor:pointer;list-style:none}
   summary::-webkit-details-marker{display:none}
-  .nav-arrow{justify-content:center;min-width:2.75rem;min-height:2.75rem;padding:0}
-  .nav-group:has(.nav-arrow) details[open]{display:contents}
-  .nav-group:has(.nav-arrow) .nav-submenu{flex-basis:100%}
   .nav-submenu{padding:.2rem 0 .2rem .8rem}
   details[open]>summary svg{transform:rotate(180deg)}
   @media(min-width:1024px){
@@ -76,7 +71,6 @@ const groups = [
     .nav-mobile-toggle{display:none}
     .nav-links,.nav-mobile-toggle[aria-expanded=true]+.nav-links{display:flex;grid-column:2;grid-row:1;align-items:center;gap:.2rem;padding:0;max-height:none;overflow:visible}
     .nav-link{padding:.4rem .65rem}
-    .nav-arrow{min-width:2rem;min-height:2rem}
     .nav-submenu{position:absolute;top:calc(100% + .3rem);left:0;z-index:1;min-width:11rem;width:max-content;max-width:calc(100vw - 2rem);padding:.25rem;border:1px solid var(--color-border);border-radius:.65rem;background:var(--color-card-bg);box-shadow:0 8px 24px rgb(0 0 0 / .13)}
   }
 </style>
