@@ -1,48 +1,32 @@
 ---
-title: "Achievements"
+title: "Conferences & Workshops"
 type: page
+url: /conferences/
+aliases:
+  - /achievements/
 share: false
 pager: false
+reading_time: false
 menu:
   main:
-    name: Achievements
+    name: "Conferences & Workshops"
     weight: 50
 ---
 
-<style>
-  #achievements-content h2 {
-    font-size: 1.875rem;
-    font-weight: 600;
-    line-height: 2.5rem;
-  }
-  #achievements-content :is(p, li) {
-    font-size: 1.125rem;
-    line-height: 1.8;
-  }
-</style>
+## Presentations
 
-<div id="achievements-content">
+- **Indian Finance Conference (IFC)** · Paper presentation · IIM Visakhapatnam, 2025
+- **Advances in Financial AI Workshop at ICLR** · Poster presentation · Singapore, 2025 · [Paper](https://arxiv.org/abs/2505.03760)
+- **Symposium on Mathematics and Its Applications** · Poster presentation · IIT Mandi, 2025 · Best Poster Presentation Award
+- **Indian Symposium on Machine Learning (IndoML)** · Poster presentation · BITS Goa, 2024
+- **ACM International Conference on AI in Finance (ICAIF)** · Paper presentation (online), 2024 · [Paper](https://doi.org/10.1145/3677052.3698595)
+- **International Conference on Soft Computing for Problem Solving (SocProS)** · Paper presentation (online) · IIT Mandi, 2022 · [Paper](https://doi.org/10.1007/978-981-19-6525-8_26)
 
-## 🏆 Achievements
+## Events attended
 
-- Awarded **Best Poster Presentation** at the *Symposium on Mathematics and Its Applications 2025*, IIT Mandi.  
-- Received the **Academic Excellence Award** for outstanding performance in M.Sc. Applied Mathematics at IIT Mandi.  
-- Qualified the **Graduate Aptitude Test in Engineering (GATE)** in Mathematics, 2021.  
-- Awarded the **Merit-cum-Means Scholarship** by IIT Mandi for the academic year 2019–2020.
-
-## 📌 Positions of Responsibility
-
-- Served as the **Student Coordinator** of the Career and Placement Cell for the M.Sc. Applied Mathematics branch, IIT Mandi.  
-- Held the position of **Resident Warden** of Parashar Hostel, IIT Mandi during the session 2021–2022.
-
-## 🛠️ Technical Skills
-
-- **Programming:** Python (advanced) | C/C++ (intermediate)
-- **Quant Methods:** Portfolio optimization | Backtesting | Downside risk (CVaR) | Time-series modeling | Reinforcement learning
-
-## Languages & Interests
-
-- **Languages:** English (fluent) | Hindi (fluent)
-- **Interests:** Stock Market | Reading | Mountain Biking | Hiking and Trekking
-
-</div>
+- **Large Scale Optimization Summer School** · IIT Bombay, 2025
+- **Winter School on Deep Learning** · ISI Kolkata (online), 2024
+- **GIAN Course on Risky Asset Models with Dependence** · IIT Ropar, 2023
+- **IEEE CIS Summer School on Deep Learning and Computational Intelligence** · IIT Indore (online), 2022
+- **Oxford Machine Learning Summer School (OxML)** · Online, 2022
+- **Summer School on AI** · IIIT Hyderabad (online), 2022
