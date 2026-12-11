@@ -74,7 +74,7 @@ await edit('src/components/ui/ThemeToggle.astro', s=>s.replace('id="theme-toggle
   });
 </script>`));
 await edit('src/components/layout/BaseLayout.astro',s=>s.replace('  <link rel="alternate" type="application/rss+xml" title={config.site.title} href="/rss.xml" />','  <link rel="canonical" href={Astro.url.href} />\n  <meta property="og:image" content={new URL(config.profile.avatar, config.site.url).href} />').replace("import '@styles/prose.css';","import '@styles/prose.css';\nimport '@styles/arishi.css';"));
-await writeFile('src/components/layout/Footer.astro',`<footer class="mt-10"><div class="section-divider"></div><div class="max-w-6xl mx-auto px-4 py-6 text-sm text-[var(--color-text-secondary)]">© {new Date().getFullYear()} Arishi Orra · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a> · Built with <a href="https://github.com/YY-GX/Lumina">Lumina</a></div></footer>\n`);
+await writeFile('src/components/layout/Footer.astro',`<footer class="mt-10"><div class="section-divider"></div><div class="max-w-6xl mx-auto px-4 py-6 text-sm text-[var(--color-text-secondary)]">© {new Date().getFullYear()} Arishi Orra · Built with <a href="https://github.com/YY-GX/Lumina">Lumina</a></div></footer>\n`);
 await mkdir('public/images',{recursive:true});
 await cp(path.join(root,'content/authors/admin/avatar.jpg'),'public/images/arishi-orra.jpg');
 await cp(path.join(root,'static/uploads'),'public/uploads',{recursive:true,force:true});
@@ -103,8 +103,9 @@ const hero=`<section class="profile-card" aria-labelledby="profile-name">
 const exp=(await Promise.all(person.work.map(async w=>`<article class="timeline-card" id="${slug(w.position)}"><div class="timeline-head"><div><h2>${escape(w.position.trim())}</h2><p><a href="${escape(w.company_url|| (w.company_name==='IIT Mandi'?'https://www.iitmandi.ac.in/':'https://www.tcs.com/'))}">${escape(w.company_name)}</a></p></div><p class="date-label">${date(w.date_start)} – ${date(w.date_end)}</p></div><div class="rich-text">${await md(w.summary.trim())}</div></article>`))).join('');
 const edu=(await Promise.all(person.education.map(async e=>`<article class="timeline-card" id="${slug(e.area)}"><div class="timeline-head"><div><h2>${escape(e.area)}</h2><p>${escape(e.institution)}</p></div><p class="date-label">${e.date_end_year ? String(e.date_start).slice(0,4)+' – '+e.date_end_year : date(e.date_start)+' – '+date(e.date_end)}</p></div><div class="rich-text">${await md(e.summary.trim())}</div></article>`))).join('');
 // Source figures, preserved as published images or crops of the figure only.
-// The website's general content license does not apply to these figures.
+// Figure attribution and license information are kept on a separate page.
 const figureRecords = [
+ ['2608.15770','bary',1,'Cumulative returns for BRaG and comparison strategies across four markets','https://arxiv.org/pdf/2608.15770v1#page=14','CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'],
  ['10.1007/s40745-026-00715-2','asset',1,'Architecture for stock pre-selection and portfolio optimization','https://link.springer.com/article/10.1007/s40745-026-00715-2/figures/1','Springer Nature · author reuse'],
  ['2510.07099','stress',1,'Architecture of the diffusion-augmented reinforcement learning framework','https://arxiv.org/html/2510.07099v1#S3.F1','Author preprint'],
  ['11227560','finxplore',1,'Overall architecture of FinXplore','https://arxiv.org/html/2509.10531v1#S3.F1','Author preprint'],
@@ -118,28 +119,33 @@ const figureRecords = [
  ['10.1007/978-981-19-6525-8_26','forecast',1,'Workflow for the proposed hybrid trend-forecasting models','https://link.springer.com/chapter/10.1007/978-981-19-6525-8_26/figures/1','Author-provided excerpt · Springer Nature'],
  ['10.1007/978-981-19-9225-4_35','deblur',4,'CT reconstruction and objective value after 200 ISTA iterations','https://link.springer.com/chapter/10.1007/978-981-19-9225-4_35/figures/4','Author-provided excerpt · Springer Nature'],
 ];
-const figureDimensions = {"cvar": [1230, 738], "asset": [685, 348], "reward": [685, 443], "risk": [685, 250], "stress": [1142, 705], "finxplore": [1517, 700], "vol": [1211, 645], "bayes": [1262, 698], "aux": [1316, 347], "forecast": [675, 562], "deblur": [450, 269], "meta": [1141, 524]};
+const figureDimensions = {"cvar": [1230, 738], "asset": [685, 348], "reward": [685, 443], "risk": [685, 250], "stress": [1142, 705], "finxplore": [1517, 700], "vol": [1211, 645], "bayes": [1262, 698], "aux": [1316, 347], "forecast": [675, 562], "deblur": [450, 269], "meta": [1141, 524], "bary": [1320, 919]};
+const creditedPapers=new Map();
 const decoratePublications=(html)=>html.replace(/<li>\s*<a\b([^>]*?)href="([^"]+)"([^>]*?)>([\s\S]*?)<\/a>\.\s*([\s\S]*?)\s*<span>([\s\S]*?)<\/span>\s*,?\s*\((\d{4})\)\.\s*<\/li>/g,
  (_full,before,url,after,title,authors,venue,year)=>{
   const f=figureRecords.find(([key])=>url.includes(key));
   let fig='';
   if(f){
-   const [,id,num,description,source,credit,license]=f;
+   const [,id,num,description,source]=f;
+   creditedPapers.set(id,{title,authors});
    const [w,h]=figureDimensions[id];
    const png='/uploads/publication-'+id+'.png';
-   fig=`<figure class="paper-figure"><a class="paper-zoom" href="${png}" aria-label="Open original figure: ${escape(description)}"><img src="${png}" alt="${escape(description)}" width="${w}" height="${h}" loading="lazy"></a><figcaption><a href="${source}">${num ? `Fig. ${num} · source` : 'Figure · paper'}</a><span>${license?`<a href="${license}">${credit}</a>`:escape(credit)}</span></figcaption></figure>`;
+   fig=`<figure class="paper-figure"><a class="paper-zoom" href="${png}" aria-label="Open original figure: ${escape(description)}"><img src="${png}" alt="${escape(description)}" width="${w}" height="${h}" loading="lazy"></a><figcaption><a href="/figure-credits/#${id}">${num ? `Fig. ${num} · source` : 'Figure · paper'}</a></figcaption></figure>`;
   }
   const link=url.includes('2608.15770')?`<a class="paper-external-figure" href="https://arxiv.org/pdf/2608.15770v1#page=7">Method · Algorithm 1 ↗</a>`:'';
   return `<li><article class="paper-card${fig?' with-figure':''}"><div class="paper-main"><h3><a ${before}href="${url}"${after}>${title}</a></h3><p class="paper-authors">${authors}</p><p class="paper-venue"><span>${venue}</span><small>${year}</small></p>${link}</div>${fig}</article></li>`;
  });
-const paperJump=`<nav class="publication-jump" aria-label="Publication categories"><a href="#journals">Journals</a><a href="#conferences-and-workshops">Conferences &amp; Workshops</a><a href="#preprints">Preprints</a></nav><p class="publication-note">Thumbnails show the papers’ original method diagrams, with an illustration from the image deblurring paper. Select an image to enlarge it; figure rights are separate from this site's license.</p>`;
+const paperJump=`<nav class="publication-jump" aria-label="Publication categories"><a href="#journals">Journals</a><a href="#conferences-and-workshops">Conferences &amp; Workshops</a><a href="#preprints">Preprints</a></nav>`;
 const pub=(await body(publications)).replace(/<h3>([^<]+)<\/h3>/g,(_,v)=>`<h2 id="${slug(v)}">${v}</h2>`);
+const publishedCards=decoratePublications(pub);
+const paperCredits=`<div class="rich-text"><ul>${figureRecords.map(([,id,num,description,source,credit,license])=>{ const {title,authors}=creditedPapers.get(id); return `<li id="${id}"><strong>${title}</strong><br>${authors}<br><a href="${escape(source)}">${num?`Figure ${num}: `:""}${escape(description)}</a> · ${license?`<a href="${escape(license)}">${escape(credit)}</a>`:escape(credit)}</li>`; }).join('')}</ul></div>`;
 const course=(await body(teaching)).replace('id="eth-zürich"','id="eth-zurich"');
 const conf=await body(conferences);
 const pages = [
   ['index','',hero],['experience','Experience',exp],['education','Education',edu],
   ['teaching','Teaching',`<div class="rich-text grouped-list">${course}</div>`],
-  ['publications','Publications',`<div class="rich-text publication-list">${paperJump}${decoratePublications(pub)}</div>`],
+  ['publications','Publications',`<div class="rich-text publication-list">${paperJump}${publishedCards}</div>`],
+  ['figure-credits','Figure credits',paperCredits],
   ['conferences','Conferences & Workshops',`<div class="rich-text grouped-list">${conf}</div>`],
 ];
 for(const [file,title,fragment] of pages){
