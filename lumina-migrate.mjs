@@ -241,8 +241,9 @@ await writeFile('src/components/ui/SearchPalette.astro',`---
 </script>
 `);
 await writeFile('src/styles/arishi.css',`
-[data-theme="elegant"][data-palette="emerald"] {--color-bg:#f9f8f3;--color-card-bg:#fffefa;--color-text:#202b30;--color-text-secondary:#495a5d;--color-accent:#175b55;--color-accent-hover:#104743;--color-border:#d9e4de;--color-glass:rgba(249,248,243,.94);--color-glass-border:#d9e4de}
+[data-theme="elegant"][data-palette="emerald"] {--font-heading:Inter,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--font-body:var(--font-heading);--color-bg:#f9f8f3;--color-card-bg:#fffefa;--color-text:#202b30;--color-text-secondary:#495a5d;--color-accent:#175b55;--color-accent-hover:#104743;--color-border:#d9e4de;--color-glass:rgba(249,248,243,.94);--color-glass-border:#d9e4de}
 [data-theme="elegant"][data-palette="emerald"].dark {--color-bg:#182321;--color-card-bg:#21302d;--color-text:#f0f3eb;--color-text-secondary:#bfcdc5;--color-accent:#9ce0ce;--color-accent-hover:#c6f5e6;--color-border:#3d524d;--color-glass:rgba(24,35,33,.94);--color-glass-border:#3d524d}
+[data-theme="elegant"][data-palette="emerald"] :is(h1,h2,h3,h4,h5,h6){font-weight:600;letter-spacing:-.015em}
 #main-content {max-width:67rem}
 .profile-card{display:grid;grid-template-columns:13rem minmax(0,1fr);gap:clamp(1.5rem,5vw,4rem);align-items:center;padding:clamp(1.15rem,4vw,2.8rem);background:var(--color-card-bg);border:1px solid var(--color-border);border-radius:1.15rem;box-shadow:var(--shadow-sm)}
 .profile-photo img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:center top;border-radius:.65rem}
