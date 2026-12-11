@@ -130,8 +130,8 @@ const contact=`<div class="contact-layout">
 </div>
 <section class="contact-card contact-map" aria-labelledby="contact-map-title">
 <div class="contact-map-head"><h2 id="contact-map-title">ETH Zürich Main Building</h2><span>Campus Zentrum</span></div>
-<iframe title="Interactive map of ETH Zürich’s main building" loading="lazy" referrerpolicy="no-referrer" src="https://www.openstreetmap.org/export/embed.html?bbox=8.5445%2C47.3746%2C8.5516%2C47.3783&amp;layer=mapnik&amp;marker=47.37645%2C8.54806"></iframe>
-<p><a href="https://www.openstreetmap.org/?mlat=47.37645&amp;mlon=8.54806#map=17/47.37645/8.54806">Open larger map</a></p>
+<iframe title="Interactive map of ETH Zürich’s main building" loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/maps?q=ETH%20HG%20Hauptgeb%C3%A4ude%2C%20R%C3%A4mistrasse%20101%2C%20Z%C3%BCrich&amp;z=16&amp;output=embed&amp;hl=en"></iframe>
+<p><a href="https://www.google.com/maps/place/47.37642,8.547995">Open in Google Maps</a></p>
 </section></div>`;
 
 // Affiliation marks are from the institutions' own websites; TCS uses a plain text tile.
