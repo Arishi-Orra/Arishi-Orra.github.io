@@ -31,7 +31,8 @@ menu:
 **[Machine Learning in Finance & Insurance](https://people.math.ethz.ch/~patrickc/mlfi/)** (401-3915-73L)  
 Co-lecturer · Fall 2026
 
-Supervised projects for the [CAS in Machine Learning in Finance & Insurance](https://finsuretech.ethz.ch/continuing-education/cas-ml-in-finance-and-insurance.html).
+**[CAS in Machine Learning in Finance & Insurance](https://finsuretech.ethz.ch/continuing-education/cas-ml-in-finance-and-insurance.html)**  
+Project supervisor · Fall 2026
 
 ## IIT Mandi
 

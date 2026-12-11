@@ -30,6 +30,8 @@ includes('contact/', ['HG F 42.1','Rämistrasse 101','8092 Zürich, Switzerland'
 assert(!html['contact/'].includes('preferred') && !html['contact/'].includes('https://people.math.ethz.ch/~arorra/contact'));
 assert(home.includes('/uploads/publication-stress.png') && home.includes('https://arxiv.org/abs/2510.07099'));
 assert.equal((home.match(/<article class="home-feature">/g)||[]).length,3);
+const featureCards=[...home.matchAll(/<article class="home-feature">([\s\S]*?)<\/article>/g)];
+for(const card of featureCards) assert.equal((card[1].match(/class="feature-detail"/g)||[]).length,1);
 const featuredLinks=[...home.matchAll(/<article class="home-feature">.*?<h3><a href="([^"]+)"/gs)].map(m=>m[1]);
 assert.deepEqual(featuredLinks,['https://doi.org/10.1109/TETCI.2026.3738634','https://doi.org/10.1109/TAI.2026.3686783','https://arxiv.org/abs/2510.07099']);
 const news=home.split('<ul class="home-news">')[1].split('</ul>')[0];
