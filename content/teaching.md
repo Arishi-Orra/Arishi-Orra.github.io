@@ -4,6 +4,7 @@ type: page
 share: false
 pager: false
 reading_time: false
+toc: false
 menu:
   main:
     name: Teaching
@@ -11,6 +12,7 @@ menu:
 ---
 
 <style>
+  nav.hb-toc { display: none !important; }
   #teaching-content h2 {
     font-size: 1.875rem;
     font-weight: 600;
