@@ -1,0 +1,114 @@
+---
+import { getConfig } from '@lib/config';
+import ThemeToggle from '../ui/ThemeToggle.astro';
+
+const config = getConfig();
+const path = Astro.url.pathname;
+const active = (url: string) => path === url;
+const links = {
+  home: {url: '/', label: 'Home'},
+  publications: {url: '/publications/', label: 'Publications'},
+  conferences: {url: '/conferences/', label: 'Conferences & Workshops'},
+  experience: {url: '/experience/', label: 'Experience'},
+  education: {url: '/education/', label: 'Education'},
+  teaching: {url: '/teaching/', label: 'Teaching'},
+  contact: {url: '/contact/', label: 'Contact'},
+};
+const groups = [
+  {label: 'Research', direct: links.publications, children: [links.publications, links.conferences]},
+  {label: 'Background', direct: null, children: [links.experience, links.education]},
+];
+---
+<nav class="glass sticky top-0 z-50 border-b border-[var(--color-glass-border)]" aria-label="Main navigation" data-site-nav transition:animate="none">
+  <div class="nav-shell max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <a href="/" class="nav-brand text-lg font-semibold text-[var(--color-text)] hover:text-[var(--color-accent)] transition-colors">{config.site.title}</a>
+    <div class="nav-controls">
+      <button type="button" data-open-search class="search-trigger" aria-label="Search this site">Search</button>
+      <ThemeToggle />
+    </div>
+    <button type="button" class="nav-mobile-toggle" data-nav-mobile aria-expanded="false" aria-controls="header-links" aria-label="Toggle navigation">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <div class="nav-links" id="header-links">
+      <a class="nav-link" href={links.home.url} aria-current={active(links.home.url) ? 'page' : undefined}>{links.home.label}</a>
+      {groups.map(group => (
+        <div class:list={['nav-group', group.children.some(link => active(link.url)) && 'nav-group-active']}>
+          {group.direct && <a class="nav-link" href={group.direct.url} aria-current={active(group.direct.url) ? 'page' : undefined}>{group.label}</a>}
+          <details data-nav-group name="site-navigation">
+            <summary class:list={['nav-link', group.direct && 'nav-arrow']} aria-label={group.direct ? 'Show Research pages' : undefined}>
+              {!group.direct && <span>{group.label}</span>}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="nav-submenu">
+              {group.children.map(link => <a class="nav-link" href={link.url} aria-current={active(link.url) ? 'page' : undefined}>{link.label}</a>)}
+            </div>
+          </details>
+        </div>
+      ))}
+      {[links.teaching, links.contact].map(link => <a class="nav-link" href={link.url} aria-current={active(link.url) ? 'page' : undefined}>{link.label}</a>)}
+    </div>
+  </div>
+</nav>
+
+<style>
+  .nav-shell{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:.45rem;min-height:4rem}
+  .nav-brand{grid-column:1;grid-row:1;justify-self:start;white-space:nowrap}
+  .nav-controls{grid-column:2;grid-row:1;display:flex;align-items:center;gap:.25rem}
+  .nav-mobile-toggle{grid-column:3;grid-row:1;display:grid;place-items:center;min-width:2.5rem;min-height:2.5rem;border-radius:.5rem;color:var(--color-text-secondary);cursor:pointer}
+  .nav-links{grid-column:1/-1;grid-row:2;display:none;padding-bottom:.75rem}
+  .nav-mobile-toggle[aria-expanded=true]+.nav-links{display:grid;gap:.2rem;max-height:calc(100dvh - 4rem);overflow:auto}
+  .nav-group{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:0;border-radius:.5rem}
+  .nav-group:has(.nav-arrow) details{position:static}
+  .nav-group details:not(:has(.nav-arrow)){width:100%}
+  .nav-link{display:flex;align-items:center;gap:.4rem;padding:.55rem .65rem;border-radius:.5rem;color:var(--color-text-secondary);font-size:.875rem;font-weight:500;white-space:nowrap;text-decoration:none}
+  .nav-link:hover,.nav-mobile-toggle:hover{background:var(--color-border);color:var(--color-text)}
+  .nav-link[aria-current=page],.nav-group-active>.nav-link,.nav-group-active>details>summary{color:var(--color-accent);background:color-mix(in srgb,var(--color-accent) 10%,transparent)}
+  summary.nav-link{cursor:pointer;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  .nav-arrow{justify-content:center;min-width:2.75rem;min-height:2.75rem;padding:0}
+  .nav-group:has(.nav-arrow) details[open]{display:contents}
+  .nav-group:has(.nav-arrow) .nav-submenu{flex-basis:100%}
+  .nav-submenu{padding:.2rem 0 .2rem .8rem}
+  details[open]>summary svg{transform:rotate(180deg)}
+  @media(min-width:1024px){
+    .nav-shell{grid-template-columns:minmax(0,1fr) auto auto;column-gap:.65rem}
+    .nav-controls{grid-column:3;border-left:1px solid var(--color-border);padding-left:.6rem}
+    .nav-mobile-toggle{display:none}
+    .nav-links,.nav-mobile-toggle[aria-expanded=true]+.nav-links{display:flex;grid-column:2;grid-row:1;align-items:center;gap:.2rem;padding:0;max-height:none;overflow:visible}
+    .nav-link{padding:.4rem .65rem}
+    .nav-arrow{min-width:2rem;min-height:2rem}
+    .nav-submenu{position:absolute;top:calc(100% + .3rem);left:0;z-index:1;min-width:11rem;width:max-content;max-width:calc(100vw - 2rem);padding:.25rem;border:1px solid var(--color-border);border-radius:.65rem;background:var(--color-card-bg);box-shadow:0 8px 24px rgb(0 0 0 / .13)}
+  }
+</style>
+
+<script>
+  const groups = () => document.querySelectorAll<HTMLDetailsElement>('[data-nav-group][open]');
+  document.addEventListener('click', e => {
+    if (!(e.target instanceof Element)) return;
+    const target = e.target;
+    const toggle = target.closest<HTMLButtonElement>('[data-nav-mobile]');
+    if (toggle) {
+      const opening = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(opening));
+      if (!opening) groups().forEach(group => group.open = false);
+    } else if (!target.closest('.nav-group')) {
+      groups().forEach(group => group.open = false);
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !(e.target instanceof Element)) return;
+    const group = e.target.closest('.nav-group')?.querySelector<HTMLDetailsElement>('details[open]');
+    if (group) {
+      group.open = false;
+      group.querySelector('summary')?.focus();
+      return;
+    }
+    const toggle = e.target.closest('[data-site-nav]')?.querySelector<HTMLButtonElement>('[data-nav-mobile][aria-expanded="true"]');
+    if (toggle && toggle.getClientRects().length) {
+      toggle.setAttribute('aria-expanded', 'false');
+      groups().forEach(group => group.open = false);
+      toggle.focus();
+    }
+  });
+</script>
+
