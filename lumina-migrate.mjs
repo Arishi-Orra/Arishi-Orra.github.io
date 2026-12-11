@@ -35,7 +35,6 @@ const titles = {
 };
 const academicPdf = '/uploads/CV_Corporate.pdf';
 const quantPdf = '/uploads/Quant_Resume.pdf';
-const ethMail = 'arishi.orra@math.ethz.ch';
 const oldProfiles=person.profiles;
 const social = Object.fromEntries(Object.entries({
   google_scholar: 'academicons/google-scholar', github: 'brands/github',
@@ -45,7 +44,7 @@ const gmail = oldProfiles.find(p=>p.icon==='at-symbol')?.url;
 assert(gmail?.startsWith('mailto:'));
 const config = {
   site:{title:person.title,description:'Postdoctoral researcher at ETH Zürich. Reinforcement learning for equity trading, portfolio optimization, and downside risk.',url:'https://arishi-orra.github.io',language:'en'},
-  profile:{name:person.title,position:person.role,affiliation:'Department of Mathematics',university:'ETH Zürich',email:ethMail,avatar:'/images/arishi-orra.jpg',bio_short:'Reinforcement learning for trading and portfolio optimization.'},
+  profile:{name:person.title,position:person.role,affiliation:'Department of Mathematics',university:'ETH Zürich',email:gmail.slice(7),avatar:'/images/arishi-orra.jpg',bio_short:'Reinforcement learning for trading and portfolio optimization.'},
   social, pages:{about:true,experience:true,education:true,teaching:true,publications:true,conferences:true},
   theme:{cursor_spotlight:false,style:'elegant',palette:'emerald',random_theme:false,avatars:[]},
 };
@@ -87,9 +86,9 @@ await rm('src/content', {recursive:true,force:true});
 await mkdir('src/content', {recursive:true});
 for(const f of await readdir('src/pages')) await rm(path.join('src/pages',f),{recursive:true,force:true});
 const buttons=`<div class="cv-buttons" aria-label="Download a CV"><a class="cv-primary" href="${academicPdf}">Academic CV <span aria-hidden="true">↗</span></a><a class="cv-secondary" href="${quantPdf}">Quant Résumé <span aria-hidden="true">↗</span></a></div>`;
-const links = [['ETH homepage',person.organizations[0].url],['Google Scholar',social.google_scholar],['GitHub',social.github],['LinkedIn',social.linkedin],['ORCID',social.orcid],['Gmail',gmail]]
+const links = [['ETH homepage',person.organizations[0].url],['Google Scholar',social.google_scholar],['GitHub',social.github],['LinkedIn',social.linkedin],['ORCID',social.orcid]]
  .filter(([,u])=>u).map(([label,u])=>`<a href="${escape(u)}">${escape(label)}</a>`).join('');
-const bio = await md(about.replace(/^## About Me\s*/,''));
+const bio = await md(about.replace(/^## About Me\s*/,'').replace(/^\*\*ETH email:\*\*.*$/m,'').trim());
 const interests=person.interests.map(x=>`<li>${escape(x)}</li>`).join('');
 const hero=`<section class="profile-card" aria-labelledby="profile-name">
 <div class="profile-photo"><img src="/images/arishi-orra.jpg" alt="Portrait of Arishi Orra" width="250" height="250" fetchpriority="high"></div>
@@ -99,7 +98,15 @@ const hero=`<section class="profile-card" aria-labelledby="profile-name">
 </div></section>
 <section class="bio-panel"><h2 id="about-me">About me</h2><div class="rich-text">${bio}</div></section>
 <section class="bio-panel"><h2 id="research-interests">Research interests</h2><ul class="interest-list">${interests}</ul></section>
-<section class="bio-panel education-summary"><div><h2 id="education">Education</h2><a href="/education/">View details →</a></div><ul>${person.education.map(x=>`<li><strong>${escape(x.area)}</strong><br>${escape(x.institution)}</li>`).join('')}</ul></section>`;
+<section class="bio-panel" aria-labelledby="featured-research"><h2 id="featured-research">Featured Research</h2>
+<article class="home-feature"><div><p class="date-label">NeurIPS GenAI in Finance Workshop · 2025</p><h3><a href="https://arxiv.org/abs/2510.07099">Diffusion-Augmented Reinforcement Learning for Robust Portfolio Optimization under Stress Scenarios</a></h3><p>We use a diffusion model to generate market stress scenarios and train a portfolio strategy to better handle downturns.</p></div>
+<a class="home-feature-image" href="/figure-credits/#stress" aria-label="Enlarge the research framework diagram"><img src="/uploads/publication-stress.png" alt="Diagram of the diffusion-augmented reinforcement learning framework" width="1142" height="705" loading="lazy"></a></article></section>
+<section class="bio-panel" aria-labelledby="news"><h2 id="news">News</h2><ul class="home-news">
+<li><time datetime="2026-10">October 2026</time><span>Our <a href="https://doi.org/10.1109/TETCI.2026.3738634">paper on policy ensembles for financial trading</a> appeared in IEEE Transactions on Emerging Topics in Computational Intelligence.</span></li>
+<li><time datetime="2026-10">October 2026</time><span>I joined the Department of Mathematics at ETH Zürich as a <a href="/experience/#postdoctoral-researcher">postdoctoral researcher</a>.</span></li>
+<li><time datetime="2026-08">August 2026</time><span>We posted two preprints on <a href="https://arxiv.org/abs/2608.15770">barycenter-based inverse reinforcement learning</a> and <a href="https://arxiv.org/abs/2608.15841">self-supervised auxiliary tasks for stock trading</a>.</span></li>
+</ul></section>
+<section class="bio-panel home-contact" aria-labelledby="contact"><h2 id="contact">Contact</h2><p><a href="${escape(gmail)}">${escape(gmail.slice(7))}</a></p></section>`;
 const exp=(await Promise.all(person.work.map(async w=>`<article class="timeline-card" id="${slug(w.position)}"><div class="timeline-head"><div><h2>${escape(w.position.trim())}</h2><p><a href="${escape(w.company_url|| (w.company_name==='IIT Mandi'?'https://www.iitmandi.ac.in/':'https://www.tcs.com/'))}">${escape(w.company_name)}</a></p></div><p class="date-label">${date(w.date_start)} – ${date(w.date_end)}</p></div><div class="rich-text">${await md(w.summary.trim())}</div></article>`))).join('');
 const edu=(await Promise.all(person.education.map(async e=>`<article class="timeline-card" id="${slug(e.area)}"><div class="timeline-head"><div><h2>${escape(e.area)}</h2><p>${escape(e.institution)}</p></div><p class="date-label">${e.date_end_year ? String(e.date_start).slice(0,4)+' – '+e.date_end_year : date(e.date_start)+' – '+date(e.date_end)}</p></div><div class="rich-text">${await md(e.summary.trim())}</div></article>`))).join('');
 // Source figures, preserved as published images or crops of the figure only.
@@ -209,6 +216,18 @@ await writeFile('src/styles/arishi.css',`
 .rich-text ul{padding-left:1.2rem;list-style:disc}.rich-text ol{padding-left:1.4rem;list-style:decimal}.rich-text li{padding-left:.15rem;margin:.55rem 0}
 .interest-list{display:flex;flex-wrap:wrap;gap:.5rem 1rem;color:var(--color-text-secondary);font:500 .87rem/1.5 Inter,system-ui,sans-serif}
 .interest-list li{border:1px solid var(--color-border);border-radius:100rem;padding:.36rem .72rem}
+.home-feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(9rem,14rem);align-items:center;gap:1rem;padding:1rem;margin-top:.75rem;border:1px solid var(--color-border);border-radius:.7rem;background:var(--color-card-bg)}
+.home-feature h3{font-size:1.18rem;line-height:1.25;margin:.3rem 0 .45rem}
+.home-feature h3 a{color:var(--color-text);text-decoration:none}.home-feature h3 a:hover{text-decoration:underline}
+.home-feature p:not(.date-label){font-size:.92rem;color:var(--color-text-secondary);margin:0}
+.home-feature-image{background:#fff;border:1px solid var(--color-border);border-radius:.4rem;padding:.3rem;display:block}.home-feature-image img{display:block;width:100%;height:auto;opacity:1}
+@media(max-width:620px){.home-feature{grid-template-columns:1fr}.home-feature-image{width:min(100%,15rem)}}
+.home-news{display:grid;gap:.72rem;margin:.75rem 0 0;padding:0;list-style:none}
+.home-news li{display:grid;grid-template-columns:8.25rem minmax(0,1fr);gap:.3rem 1rem}
+.home-news time{color:var(--color-text-secondary);font-size:.85rem;font-weight:600;margin-top:.1rem}
+.home-news a,.home-contact a{color:var(--color-accent);text-decoration:underline;text-underline-offset:.2em;overflow-wrap:anywhere}
+.home-contact{border-bottom:0}
+@media(max-width:540px){.home-news li{grid-template-columns:1fr;gap:.1rem}.home-news{gap:.85rem}}
 .education-summary>div,.timeline-head{display:flex;justify-content:space-between;gap:.5rem 1.25rem;flex-wrap:wrap;align-items:baseline}
 .education-summary ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:.55rem}
 .education-summary li{font-size:.91rem;color:var(--color-text-secondary)} .education-summary strong{color:var(--color-text)}
