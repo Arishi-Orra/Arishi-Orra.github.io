@@ -132,6 +132,7 @@ await writeFile('src/components/ui/SearchPalette.astro',`---
     }
     document.querySelectorAll<HTMLElement>('[data-open-search]').forEach(e=>e.addEventListener('click',()=>{opener=e;input.value='';refresh();dialog.showModal();input.focus();}));
     input.addEventListener('input',refresh);
+    input.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dialog.close();}});
     dialog.addEventListener('close',()=>opener?.focus());
   });
 </script>
