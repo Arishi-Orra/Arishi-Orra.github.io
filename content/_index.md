@@ -16,8 +16,8 @@ sections:
       text: ""
       # Show a call-to-action button under your biography? (optional)
       button:
-        text: Download CV
-        url: uploads/Arishi_Resume.pdf
+        text: Academic CV
+        url: uploads/CV_Corporate.pdf
     design:
       css_class: dark
       background:
