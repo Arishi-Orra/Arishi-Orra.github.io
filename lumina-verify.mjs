@@ -20,8 +20,10 @@ includes('teaching/', ['id="iit-mandi"','401-3915-73L','cas-ml-in-finance-and-in
 includes('publications/', ['id="journals"','id="conferences-and-workshops"','id="preprints"','10.1109/TETCI.2026.3738634','2608.15841']);
 assert.equal((html['publications/'].match(/<li>/g)||[]).length,13);
 const publicationFigures=[...html['publications/'].matchAll(/<img src="(\/uploads\/publication-[^"]+\.png)"/g)].map(m=>m[1]);
-assert.equal(new Set(publicationFigures).size,10,'Ten verified full paper figures');
-assert(html['publications/'].includes('View Fig. 1 at Springer') && html['publications/'].includes('View Fig. 6 at Springer'));
+assert.equal(new Set(publicationFigures).size,12,'Twelve verified original paper figures');
+for(const id of ['meta','forecast','deblur','reward','risk','cvar']) assert(publicationFigures.includes('/uploads/publication-'+id+'.png'),id);
+assert(!publicationFigures.includes('/uploads/publication-bary.png'));
+assert(html['publications/'].includes('Method · Algorithm 1'));
 assert(!html['publications/'].includes('/images/publications/'));
 for(const p of publicationFigures){
  const b=fs.readFileSync(path.join(root,p));assert(b.subarray(1,4).toString()==='PNG',p);
