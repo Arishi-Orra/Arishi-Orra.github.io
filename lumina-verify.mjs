@@ -17,7 +17,8 @@ for (const [route, body] of Object.entries(html)) {
  assert(nav, route+' missing main navigation');
  assert.equal((nav.match(/<details\b/g)||[]).length,2,route);
  for (const label of ['Home','Research','Background','Teaching','Contact','Conferences &amp; Workshops','Education','Experience']) assert(nav.includes('>'+label+'<'),route+' missing '+label);
- assert(/<a[^>]*href="\/publications\/"[^>]*>Research<\/a>/.test(nav), 'Research should link to Publications');
+ assert(/<summary\b[^>]*>\s*<span[^>]*>Research<\/span>/.test(nav), "Research should open a dropdown");
+ assert(!/<a[^>]*>Research<\/a>/.test(nav), "Research should not navigate directly");
 }
 const includes=(p,keys)=>keys.forEach(k=>assert(html[p].includes(k),p+' missing '+k));
 includes('', ['Academic CV','Quant Résumé','/images/arishi-orra.jpg','Prof.','Patrick Cheridito','Manoj Thakur']);
