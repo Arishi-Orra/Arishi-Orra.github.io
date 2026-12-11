@@ -102,63 +102,40 @@ const hero=`<section class="profile-card" aria-labelledby="profile-name">
 <section class="bio-panel education-summary"><div><h2 id="education">Education</h2><a href="/education/">View details →</a></div><ul>${person.education.map(x=>`<li><strong>${escape(x.area)}</strong><br>${escape(x.institution)}</li>`).join('')}</ul></section>`;
 const exp=(await Promise.all(person.work.map(async w=>`<article class="timeline-card" id="${slug(w.position)}"><div class="timeline-head"><div><h2>${escape(w.position.trim())}</h2><p><a href="${escape(w.company_url|| (w.company_name==='IIT Mandi'?'https://www.iitmandi.ac.in/':'https://www.tcs.com/'))}">${escape(w.company_name)}</a></p></div><p class="date-label">${date(w.date_start)} – ${date(w.date_end)}</p></div><div class="rich-text">${await md(w.summary.trim())}</div></article>`))).join('');
 const edu=(await Promise.all(person.education.map(async e=>`<article class="timeline-card" id="${slug(e.area)}"><div class="timeline-head"><div><h2>${escape(e.area)}</h2><p>${escape(e.institution)}</p></div><p class="date-label">${e.date_end_year ? String(e.date_start).slice(0,4)+' – '+e.date_end_year : date(e.date_start)+' – '+date(e.date_end)}</p></div><div class="rich-text">${await md(e.summary.trim())}</div></article>`))).join('');
-// Original graphical abstracts. These are conceptual sketches, not reproduced
-// figures, empirical performance series, or quantitative claims.
-const teal='#17675d', blue='#426b87', sand='#ac754c', soft='#cbdad6', ink='#203f43';
-const stroke=(d,c=teal,w=2.35,attr='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${attr}/>`;
-const dot=(x,y,c=teal,r=3.4)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
-const rect=(x,y,w,h,fill='#fffdfa',c=soft)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" stroke="${c}"/>`;
-const txt=(x,y,label,c=ink,size=10)=>`<text x="${x}" y="${y}" font-family="system-ui,sans-serif" font-size="${size}" font-weight="600" fill="${c}" text-anchor="middle">${escape(label)}</text>`;
-const box=(x,y,w,label,fill)=>rect(x,y,w,28,fill)+txt(x+w/2,y+17.5,label);
-const arrow=(x,y,z,c=teal)=>stroke(`M${x} ${y}H${z-3}m-5 -4l5 4-5 4`,c,1.65);
-const axes=(x=22,y=88,z=219)=>stroke(`M${x} 18V${y}H${z}`,soft,1.25)+[32,50,69].map(k=>stroke(`M${x} ${k}H${z}`,soft,.65,'opacity=".53"')).join('');
-const mesh=(x,y,n,m,fn)=>Array.from({length:n*m},(_,k)=>fn(x+k%n*7,y+Math.floor(k/n)*7,k%n,Math.floor(k/n))).join('');
-const figureSpecs=[
- ['10.1109/TETCI.2026.3738634','Policy ensembles','Three candidate policies combine into a single trading decision.',
-   ()=>[29,54,79].map((y,i)=>box(22,y-11,58,'Policy '+(i+1),['#e7f2ed','#e6eef3','#f5e9dd'][i])+stroke(`M80 ${y+3}C105 ${y+3} 111 57 134 57`,[teal,blue,sand][i],1.6)).join('')+box(135,43,50,'Mix','#dcece7')+arrow(185,57,203)+dot(212,57)+txt(212,81,'Action',teal,9)],
- ['10.1109/TAI.2026.3686783','CVaR and action repair','A shaded loss tail represents CVaR; a separate arrow leads from proposed to repaired weights.',
-   ()=>stroke('M20 78H122M26 78V29',soft,1.4)+'<path d="M89 57Q103 75 122 78H89Z" fill="#e6b086" opacity=".63"/>'+stroke('M25 78C47 78 50 41 65 36S81 46 89 57 103 75 122 78',blue,2)+stroke('M89 57V79',sand,1.4)+txt(104,95,'Loss tail',sand,9)+box(142,25,78,'Proposed','#e7eef3')+stroke('M181 53V68m-4-5 4 5 4-5',teal,1.6)+box(142,72,78,'Repaired','#e2f0e9')],
- ['10.1007/s40745-026-00715-2','Dynamic asset selection','Candidates are filtered into a smaller set before portfolio weights are assigned.',
-   ()=>mesh(26,28,7,8,(x,y,j,k)=>dot(x,y,(j+k)%4===0?blue:soft,2.2))+arrow(77,53,99)+[0,1,2,3].map((k)=>rect(106,28+k*15,37,9,k===1?'#dcece7':'#edf3f0',teal)).join('')+arrow(149,53,169)+[34,19,26,12].map((v,k)=>rect(175+k*11,79-v,7,v,[teal,blue,sand,'#8bb8af'][k],[teal,blue,sand,'#8bb8af'][k])).join('')+txt(46,100,'Asset pool')+txt(125,100,'Select')+txt(198,100,'Weights')],
- ['10.1007/s10115-025-02562-8','Expert-guided reward','Expert feedback is combined with the original reward to guide a trading policy.',
-   ()=>box(19,26,62,'Reward','#e6eef3')+box(19,70,62,'Feedback','#f4e9db')+stroke('M81 40Q104 40 105 62M81 84Q104 84 105 62',blue,1.8)+dot(113,62,teal,11)+txt(113,66,'+','#fff',15)+arrow(124,62,145)+box(149,48,71,'RL policy','#e0eee8')],
- ['10.1007/s44196-025-00875-8','Multi-reward portfolio','Return and risk signals feed a combined objective for portfolio decisions.',
-   ()=>box(19,23,60,'Return','#e2efea')+box(19,66,60,'Risk','#f4e7d9')+stroke('M79 37C99 37 99 58 116 58M79 80C99 80 99 58 116 58',blue,1.8)+box(116,44,49,'Score','#e6eff3')+arrow(165,58,182)+[31,22,14,7].map((v,k)=>rect(184+k*9,76-v,6,v,k%2?blue:teal,k%2?blue:teal)).join('')+txt(201,95,'Portfolio',teal,9)],
- ['2510.07099','Diffusion stress scenarios','A common market path branches into synthetic stress scenarios, illustrated without measured returns.',
-   ()=>axes()+stroke('M27 52L48 41 60 46 79 33 94 41 110 39',teal)+[0,1,2,3].map((k)=>stroke(`M110 39Q132 ${42+k*7} 152 ${38+k*12}T200 ${35+k*16}`,[teal,blue,'#77908b',sand][k],1.85)).join('')+dot(110,39)+txt(120,105,'Synthetic market paths',ink,9)],
- ['11227560','Exploring investments','New investment opportunities enter a loop between discovery and allocation.',
-   ()=>box(24,42,73,'Discover','#e4f0eb')+box(143,42,73,'Allocate','#e7eef3')+stroke('M68 37C101 13 142 13 175 37m-9-3 9 3-4-8',teal,1.9)+stroke('M175 76C142 100 101 100 68 76m9 3-9-3 4 8',blue,1.9)+dot(111,54,sand)+dot(124,54,teal)+dot(117,66,blue)],
- ['2505.03760','Volatility-guided portfolios','Three sketches represent different volatility profiles for investor-specific portfolio decisions.',
-   ()=>[22,89,156].map((x,i)=>rect(x,23,60,57,['#ebf4ee','#ecf2f5','#f5ebe0'][i])+stroke(`M${x+7} 58l8 -${5+i*4} 8 ${3+i*7} 8 -${7+i*9} 9 ${6+i*11} 10 -${3+i*6}`,[teal,blue,sand][i],1.8)+txt(x+30,96,['Lower','Moderate','Higher'][i],ink,9)).join('')],
- ['10.1145/3677052.3698595','Bayesian ensemble weighting','Observations inform weight selection for a dynamically reinforced trading ensemble.',
-   ()=>axes(20,80,143)+stroke('M23 66C45 31 63 68 83 51S109 25 140 46',blue,2)+stroke('M23 72C45 50 63 75 83 64S109 42 140 55',soft,1.3)+[[29,60],[57,49],[86,48],[117,32],[137,43]].map(([x,y])=>dot(x,y,sand,2.7)).join('')+arrow(145,57,167)+[26,38,17].map((v,k)=>rect(176+k*13,78-v,8,v,[teal,blue,sand][k],[teal,blue,sand][k])).join('')+txt(82,100,'Bayesian search',ink,9)+txt(194,100,'Weights',ink,9)],
- ['10.1007/978-981-19-6525-8_26','Hybrid trend forecasting','A market history feeds a hybrid model to form a directional forecast.',
-   ()=>axes(19,79,137)+stroke('M24 66L37 50 47 55 59 44 72 56 85 40 98 44 111 32 123 37',blue,2)+stroke('M123 37L132 32 141 29',sand,2,'stroke-dasharray="3 4"')+arrow(145,53,165)+box(168,39,55,'Hybrid','#e2efe9')+txt(79,99,'Market history',ink,9)+txt(195,84,'Trend signal',ink,9)],
- ['10.1007/978-981-19-9225-4_35','Iterative image deblurring','An abstract soft-edged pattern is transformed into a sharper pattern; it is not a patient image.',
-   ()=>rect(22,20,67,70,'#e8eff0')+rect(151,20,67,70,'#e8eff0')+
-     mesh(30,28,8,8,(x,y,j,k)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="${blue}" opacity="${Math.max(.05,.55-Math.hypot(j-3.5,k-3.5)*.13).toFixed(2)}"/>`)+
-     mesh(159,28,8,8,(x,y,j,k)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="${(j>=2&&j<=5&&k>=2&&k<=5&&(j+k!==4&&j+k!==10))?teal:'#dbe6e7'}"/>`)+arrow(95,54,145)+txt(55,105,'Blurred')+txt(184,105,'Restored')],
- ['2608.15770','Wasserstein barycenter','Multiple expert-policy distributions combine into a representative barycenter before policy learning.',
-   ()=>[0,1,2].map(k=>stroke(`M20 ${37+k*25}Q31 ${37+k*25} ${39+k*4} ${21+k*25}Q${48+k*4} ${11+k*25} ${57+k*4} ${31+k*25}Q69 ${37+k*25} 81 ${37+k*25}`,[teal,blue,sand][k],1.7)).join('')+arrow(86,60,110)+stroke('M114 74Q135 74 145 51T171 54 192 74 217 74',teal,2.5)+stroke('M114 74H217',soft,1.2)+txt(53,110,'Expert policies',ink,9)+txt(172,100,'Barycenter',ink,9)],
- ['2608.15841','Auxiliary task discovery','A shared market representation feeds a trading policy and self-supervised auxiliary tasks.',
-   ()=>box(18,45,56,'Market','#e7eef3')+arrow(74,59,89)+box(91,45,66,'Features','#e4f0ea')+stroke('M157 59Q169 59 171 40M157 59Q169 59 171 79',teal,1.7)+box(173,24,51,'Policy','#e0eee7')+box(173,65,51,'Aux tasks','#f3e9da')+txt(123,101,'Shared representation',ink,9)]
+// Source figures, preserved as published images or crops of the figure only.
+// The website's general content license does not apply to these figures.
+const figureRecords = [
+ ['10.1109/TAI.2026.3686783','cvar',4,'Risk–return trade-off at different risk appetites','https://erepo.uef.fi/handle/123456789/39926','© 2026 IEEE · author manuscript'],
+ ['10.1007/s40745-026-00715-2','asset',1,'Architecture for stock pre-selection and portfolio optimization','https://link.springer.com/article/10.1007/s40745-026-00715-2/figures/1','Springer Nature · author reuse'],
+ ['10.1007/s10115-025-02562-8','reward',2,'Cumulative returns on DJI for the reward-shaping method and baselines','https://link.springer.com/article/10.1007/s10115-025-02562-8/figures/2','Springer Nature · author reuse'],
+ ['10.1007/s44196-025-00875-8','risk',4,'Cumulative wealth of RA-DRL and its comparison strategies','https://link.springer.com/article/10.1007/s44196-025-00875-8/figures/4','CC BY-NC-ND 4.0','https://creativecommons.org/licenses/by-nc-nd/4.0/'],
+ ['2510.07099','stress',1,'Architecture of the diffusion-augmented reinforcement learning framework','https://arxiv.org/html/2510.07099v1#S3.F1','Author preprint'],
+ ['11227560','finxplore',1,'Overall architecture of FinXplore','https://arxiv.org/html/2509.10531v1#S3.F1','Author preprint'],
+ ['2505.03760','vol',1,'Volatility-guided asset selection and portfolio optimization workflow','https://arxiv.org/html/2505.03760v1#S3.F1','CC BY-NC-SA 4.0','https://creativecommons.org/licenses/by-nc-sa/4.0/'],
+ ['10.1145/3677052.3698595','bayes',1,'Workflow of the Bayesian-optimized DREB algorithm','https://doi.org/10.1145/3677052.3698595','CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'],
+ ['2608.15770','bary',1,'BRaG and baseline cumulative returns across four markets','https://arxiv.org/pdf/2608.15770v1#page=14','CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'],
+ ['2608.15841','aux',1,'QUESTrader main network and question network','https://arxiv.org/pdf/2608.15841v1#page=12','CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'],
 ];
-const figureInfo = new Map();
-await mkdir('public/images/publications',{recursive:true});
-for (const [key,label,alt,draw] of figureSpecs) {
- const url='/images/publications/'+slug(label)+'.svg';
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" width="240" height="120" role="img"><title>${escape(label)}</title><desc>${escape(alt)}</desc><rect width="240" height="120" fill="#f4f7f3"/>${draw()}</svg>`;
- await writeFile('public'+url,svg);
- figureInfo.set(key,{label,alt,url});
-}
+const figureDimensions = {"cvar": [834, 684], "asset": [685, 348], "reward": [685, 363], "risk": [685, 250], "stress": [1142, 705], "finxplore": [1517, 700], "vol": [1211, 645], "bayes": [1262, 698], "bary": [1320, 919], "aux": [1316, 347]};
+const openFigureLinks = [
+ ['10.1007/978-981-19-6525-8_26','View Fig. 1 at Springer','https://link.springer.com/chapter/10.1007/978-981-19-6525-8_26/figures/1'],
+ ['10.1007/978-981-19-9225-4_35','View Fig. 6 at Springer','https://link.springer.com/chapter/10.1007/978-981-19-9225-4_35/figures/6'],
+];
 const decoratePublications=(html)=>html.replace(/<li>\s*<a\b([^>]*?)href="([^"]+)"([^>]*?)>([\s\S]*?)<\/a>\.\s*([\s\S]*?)\s*<span>([\s\S]*?)<\/span>\s*,?\s*\((\d{4})\)\.\s*<\/li>/g,
  (_full,before,url,after,title,authors,venue,year)=>{
-  const spec=figureSpecs.find(([key])=>url.includes(key));
-  const f=spec&&figureInfo.get(spec[0]);
-  const fig=f?`<figure class="paper-figure"><img src="${f.url}" alt="${escape(f.alt)}" width="240" height="120" loading="lazy"><figcaption>${escape(f.label)}</figcaption></figure>`:'';
-  return `<li><article class="paper-card${fig?' with-figure':''}"><div class="paper-main"><h3><a ${before}href="${url}"${after}>${title}</a></h3><p class="paper-authors">${authors}</p><p class="paper-venue"><span>${venue}</span><small>${year}</small></p></div>${fig}</article></li>`;
+  const f=figureRecords.find(([key])=>url.includes(key));
+  const other=openFigureLinks.find(([key])=>url.includes(key));
+  let fig='';
+  if(f){
+   const [,id,num,description,source,credit,license]=f;
+   const [w,h]=figureDimensions[id];
+   const png='/uploads/publication-'+id+'.png';
+   fig=`<figure class="paper-figure"><a class="paper-zoom" href="${png}" aria-label="Open original figure: ${escape(description)}"><img src="${png}" alt="${escape(description)}" width="${w}" height="${h}" loading="lazy"></a><figcaption><a href="${source}">Fig. ${num} · source</a><span>${license?`<a href="${license}">${credit}</a>`:escape(credit)}</span></figcaption></figure>`;
+  }
+  const link=other?`<a class="paper-external-figure" href="${other[2]}">${other[1]} ↗</a>`:'';
+  return `<li><article class="paper-card${fig?' with-figure':''}"><div class="paper-main"><h3><a ${before}href="${url}"${after}>${title}</a></h3><p class="paper-authors">${authors}</p><p class="paper-venue"><span>${venue}</span><small>${year}</small></p>${link}</div>${fig}</article></li>`;
  });
-const paperJump=`<nav class="publication-jump" aria-label="Publication categories"><a href="#journals">Journals</a><a href="#conferences-and-workshops">Conferences &amp; Workshops</a><a href="#preprints">Preprints</a></nav><p class="publication-note">Figures illustrate the research ideas; they do not show measured results.</p>`;
+const paperJump=`<nav class="publication-jump" aria-label="Publication categories"><a href="#journals">Journals</a><a href="#conferences-and-workshops">Conferences &amp; Workshops</a><a href="#preprints">Preprints</a></nav><p class="publication-note">Figures are from the linked papers or author manuscripts. Select an image to enlarge it; figure rights are separate from this site's license.</p>`;
 const pub=(await body(publications)).replace(/<h3>([^<]+)<\/h3>/g,(_,v)=>`<h2 id="${slug(v)}">${v}</h2>`);
 const course=(await body(teaching)).replace('id="eth-zürich"','id="eth-zurich"');
 const conf=await body(conferences);
@@ -248,7 +225,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .publication-list ol{list-style:none;margin:0;padding:0;display:grid;gap:.75rem}
 .publication-list ol li{margin:0;padding:0;border:0;list-style:none}
 .paper-card{background:var(--color-card-bg);border:1px solid var(--color-border);border-radius:.82rem;padding:1rem 1.15rem}
-.paper-card.with-figure{display:grid;grid-template-columns:minmax(0,1fr) minmax(10rem,12.4rem);align-items:center;gap:.75rem 1.1rem}
+.paper-card.with-figure{display:grid;grid-template-columns:minmax(0,1fr) minmax(11rem,15.2rem);align-items:center;gap:.75rem 1.1rem}
 .paper-main{min-width:0}
 [data-theme="elegant"] .paper-card h3{font-size:clamp(1.25rem,2.3vw,1.57rem);font-weight:600;line-height:1.16;margin:0 0 .48rem;letter-spacing:0}
 .paper-card h3 a{text-decoration:none;color:var(--color-text);font-weight:600}
@@ -258,9 +235,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .paper-venue{display:flex;align-items:baseline;gap:.28rem .56rem;flex-wrap:wrap}
 .paper-venue span{color:var(--color-accent)}
 .paper-venue small{border:1px solid var(--color-border);border-radius:50rem;padding:.1rem .4rem;font:600 .69rem/1.35 Inter,system-ui,sans-serif;color:var(--color-text-secondary)}
-.paper-figure{margin:0;background:#f4f7f3;border:1px solid var(--color-border);border-radius:.55rem;overflow:hidden}
-.paper-figure img[loading="lazy"]{width:100%;height:auto;aspect-ratio:2/1;display:block;opacity:1;transition:none}
-.paper-figure figcaption{font:600 .68rem/1.35 Inter,system-ui,sans-serif;color:#385854;text-align:center;padding:.14rem .25rem .36rem}
+.paper-figure{margin:0;background:#fff;border:1px solid var(--color-border);border-radius:.55rem;overflow:hidden}
+.paper-zoom{display:block;padding:.35rem}.paper-figure img[loading="lazy"]{width:100%;height:clamp(5.2rem,12vw,8.5rem);object-fit:contain;display:block;opacity:1;transition:none}.paper-external-figure{display:inline-block;font:550 .78rem/1.4 Inter,system-ui,sans-serif;color:var(--color-accent);text-decoration:underline;margin-top:.5rem}
+.paper-figure figcaption{font:600 .68rem/1.35 Inter,system-ui,sans-serif;color:#385854;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2rem .4rem;text-align:left;padding:.27rem .42rem .34rem;border-top:1px solid #d9e4de}.paper-figure figcaption a{color:#175b55!important}.paper-figure figcaption span{font-style:normal!important}
 @media(max-width:620px){.paper-card.with-figure{grid-template-columns:1fr}.paper-figure{width:min(100%,15rem)}.paper-card{padding:.85rem}}
 
 @media(max-width:650px){.profile-card{grid-template-columns:1fr;gap:1rem}.profile-photo{width:8.25rem}.education-summary ul{grid-template-columns:1fr;gap:.6rem}}
