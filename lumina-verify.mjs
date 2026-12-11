@@ -26,7 +26,8 @@ assert(!home.includes('arishi.orra@math.ethz.ch')&&!home.includes('class="bio-pa
 const homeOrder=['research-interests','featured-research','news'].map(id=>home.indexOf('id="'+id+'"'));
 assert(homeOrder[0]>=0 && homeOrder[0]<homeOrder[1] && homeOrder[1]<homeOrder[2]);
 assert(!home.includes('class="bio-panel home-contact"')&&!home.includes('mailto:arishi.orra98@gmail.com'));
-includes('contact/', ['HG F 42.1','Rämistrasse 101','8092 Zürich, Switzerland','mailto:arishi.orra@math.ethz.ch','mailto:arishi.orra98@gmail.com','https://people.math.ethz.ch/~arorra/contact']);
+includes('contact/', ['HG F 42.1','Rämistrasse 101','8092 Zürich, Switzerland','mailto:arishi.orra@math.ethz.ch','mailto:arishi.orra98@gmail.com','<dt>Work</dt>','<dt>Personal</dt>','https://www.openstreetmap.org/export/embed.html','marker=47.37645%2C8.54806','Open larger map']);
+assert(!html['contact/'].includes('preferred') && !html['contact/'].includes('https://people.math.ethz.ch/~arorra/contact'));
 assert(home.includes('/uploads/publication-stress.png') && home.includes('https://arxiv.org/abs/2510.07099'));
 assert.equal((home.match(/<article class="home-feature">/g)||[]).length,3);
 const featuredLinks=[...home.matchAll(/<article class="home-feature">.*?<h3><a href="([^"]+)"/gs)].map(m=>m[1]);
