@@ -19,6 +19,11 @@ assert(!home.includes('arishi.orra@math.ethz.ch')&&!home.includes('class="bio-pa
 const homeOrder=['research-interests','featured-research','news','contact'].map(id=>home.indexOf('id="'+id+'"'));
 assert(homeOrder[0]>=0 && homeOrder[0]<homeOrder[1] && homeOrder[1]<homeOrder[2] && homeOrder[2]<homeOrder[3]);
 assert(home.includes('/uploads/publication-stress.png') && home.includes('https://arxiv.org/abs/2510.07099'));
+assert.equal((home.match(/<article class="home-feature">/g)||[]).length,3);
+const news=home.split('<ul class="home-news">')[1].split('</ul>')[0];
+assert.equal((news.match(/<li>/g)||[]).length,5);
+assert(!news.includes('preprint') && news.includes('defended my'));
+for(const doi of ['10.1109/TETCI.2026.3738634','10.1109/TAI.2026.3686783','10.1007/s40745-026-00715-2']) assert(news.includes(doi),doi);
 assert(home.includes('/experience/#postdoctoral-researcher') && html['experience/'].includes('id="postdoctoral-researcher"'));
 includes('experience/', ['Postdoctoral Researcher','October 2026','Project Associate','Tata Consultancy Services']);
 includes('education/', ['Ph.D. in Quantitative Finance','M.Sc. in Applied Mathematics','University of Delhi','Robust and Adaptive Deep Reinforcement Learning Architectures for Financial Trading']);
