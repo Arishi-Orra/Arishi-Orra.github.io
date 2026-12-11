@@ -60,6 +60,7 @@ education:
     date_end: 2026-08
     summary: |
       - **Dissertation**: *Robust and Adaptive Deep Reinforcement Learning Architectures for Financial Trading*
+      - Developed deep reinforcement learning methods for stock trading that address noisy rewards and help trading policies adapt as market conditions change.
       - **Supervisor**: Prof. [Manoj Thakur](https://som.iitmandi.ac.in/people/faculty/manoj-thakur)
 
   - area: M.Sc. in Applied Mathematics
@@ -68,6 +69,7 @@ education:
     date_end: 2020-06-30
     summary: |
       - **Thesis**: Financial Decision making using Machine Learning Techniques
+      - Designed and implemented variants of support vector machines to forecast the direction of financial markets.
       - **Supervisor**: Prof. [Manoj Thakur](https://som.iitmandi.ac.in/people/faculty/manoj-thakur)
 
   - area: B.Sc. Honours in Mathematics
