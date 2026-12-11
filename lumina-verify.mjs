@@ -12,6 +12,13 @@ for(const [p,body] of Object.entries(html)){
  assert(!/Richard (?:Daniel|D\.) Sanchez|Greendale University|r\.sanchez@/.test(body),p+' contains demo material');
  for(const uri of routes) assert(body.includes('href="/'+uri+'"'),p+' missing /'+uri);
 }
+for (const [route, body] of Object.entries(html)) {
+ const nav=body.match(/<nav\b[^>]*data-site-nav[^>]*>[\s\S]*?<\/nav>/)?.[0];
+ assert(nav, route+' missing main navigation');
+ assert.equal((nav.match(/<details\b/g)||[]).length,2,route);
+ for (const label of ['Home','Research','Background','Teaching','Contact','Conferences &amp; Workshops','Education','Experience']) assert(nav.includes('>'+label+'<'),route+' missing '+label);
+ assert(/<a[^>]*href="\/publications\/"[^>]*>Research<\/a>/.test(nav), 'Research should link to Publications');
+}
 const includes=(p,keys)=>keys.forEach(k=>assert(html[p].includes(k),p+' missing '+k));
 includes('', ['Academic CV','Quant Résumé','/images/arishi-orra.jpg','Prof.','Patrick Cheridito','Manoj Thakur']);
 const home=html[''];

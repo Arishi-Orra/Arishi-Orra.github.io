@@ -55,7 +55,7 @@ assert(!astro.includes("base: '/Lumina'")); await writeFile('astro.config.mjs',a
 
 async function edit(file,transform){const before=await readFile(file,'utf8'); const after=transform(before);assert(after!==before,'No edits for '+file);await writeFile(file,after);}
 await edit('src/lib/config.ts',s=>s.replace("about: { path: '/', label: 'About' },",Object.entries(titles).filter(([p])=>p!=='/publications/' && p!=='/teaching/').map(([p,t])=>`    ${p==='/'?'about':p.slice(1,-1)}: { path: '${p}', label: '${t}' },`).join('\n')).replace("path: '/publications',","path: '/publications/',").replace("path: '/teaching',","path: '/teaching/',"));
-await edit('src/components/layout/Navbar.astro',s=>s.replace("import ThemePicker from '../ui/ThemePicker.astro';\n",'').replaceAll('md:','lg:').replaceAll('<ThemePicker />','<button type="button" data-open-search class="search-trigger" aria-label="Search this site">Search</button>').replaceAll('currentPath ===', 'currentPath ==='));
+await writeFile('src/components/layout/Navbar.astro', await get('lumina-navbar.astro'));
 await edit('src/components/ui/ThemeToggle.astro', s=>s.replace('id="theme-toggle"','data-theme-toggle').replace(/<script>[\s\S]*?<\/script>/, `<script>
   document.addEventListener('astro:page-load', () => {
     const toggles = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
