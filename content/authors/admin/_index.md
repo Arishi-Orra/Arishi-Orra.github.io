@@ -57,7 +57,7 @@ education:
   - area: Ph.D. in Quantitative Finance
     institution: Indian Institute of Technology Mandi
     date_start: 2021-08-07
-    date_end_year: 2026
+    date_end: 2026-08
     summary: |
       - **Dissertation**: *Robust and Adaptive Deep Reinforcement Learning Architectures for Financial Trading*
       - **Supervisor**: Prof. [Manoj Thakur](https://som.iitmandi.ac.in/people/faculty/manoj-thakur)
