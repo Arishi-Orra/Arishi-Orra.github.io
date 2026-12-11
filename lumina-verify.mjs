@@ -24,10 +24,7 @@ assert.equal(new Set(publicationFigures).size,13,'Thirteen verified original pap
 for(const id of ['meta','forecast','deblur','reward','risk','cvar']) assert(publicationFigures.includes('/uploads/publication-'+id+'.png'),id);
 assert(publicationFigures.includes('/uploads/publication-bary.png'));
 assert(!html['publications/'].includes('class="publication-note"'));
-const captions=[...html['publications/'].matchAll(/<figcaption>(.*?)<\/figcaption>/g)].map(m=>m[1]);
-assert.equal(captions.length,13);
-assert(captions.every(v=>!v.includes('CC BY')&&!v.includes('<span>')));
-assert(!html['publications/'].includes('creativecommons.org/licenses'));
+assert(!html['publications/'].includes('<figcaption>'));
 const credits=get('figure-credits/index.html');
 assert(credits.includes('creativecommons.org/licenses'));
 for(const image of publicationFigures){
@@ -35,7 +32,7 @@ for(const image of publicationFigures){
  assert(html['publications/'].includes('/figure-credits/#'+id),id);
  assert(credits.includes('id="'+id+'"'),id);
 }
-for(const body of Object.values(html)) assert(!/<footer[^>]*>[^]*?creativecommons.org/.test(body));
+for(const body of Object.values(html)) assert(!/<footer\b|Built with/.test(body));
 assert(html['publications/'].includes('Method · Algorithm 1'));
 assert(!html['publications/'].includes('/images/publications/'));
 for(const p of publicationFigures){

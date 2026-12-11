@@ -74,7 +74,7 @@ await edit('src/components/ui/ThemeToggle.astro', s=>s.replace('id="theme-toggle
   });
 </script>`));
 await edit('src/components/layout/BaseLayout.astro',s=>s.replace('  <link rel="alternate" type="application/rss+xml" title={config.site.title} href="/rss.xml" />','  <link rel="canonical" href={Astro.url.href} />\n  <meta property="og:image" content={new URL(config.profile.avatar, config.site.url).href} />').replace("import '@styles/prose.css';","import '@styles/prose.css';\nimport '@styles/arishi.css';"));
-await writeFile('src/components/layout/Footer.astro',`<footer class="mt-10"><div class="section-divider"></div><div class="max-w-6xl mx-auto px-4 py-6 text-sm text-[var(--color-text-secondary)]">© {new Date().getFullYear()} Arishi Orra · Built with <a href="https://github.com/YY-GX/Lumina">Lumina</a></div></footer>\n`);
+await writeFile('src/components/layout/Footer.astro','');
 await mkdir('public/images',{recursive:true});
 await cp(path.join(root,'content/authors/admin/avatar.jpg'),'public/images/arishi-orra.jpg');
 await cp(path.join(root,'static/uploads'),'public/uploads',{recursive:true,force:true});
@@ -126,11 +126,11 @@ const decoratePublications=(html)=>html.replace(/<li>\s*<a\b([^>]*?)href="([^"]+
   const f=figureRecords.find(([key])=>url.includes(key));
   let fig='';
   if(f){
-   const [,id,num,description,source]=f;
+   const [,id,,description]=f;
    creditedPapers.set(id,{title,authors});
    const [w,h]=figureDimensions[id];
    const png='/uploads/publication-'+id+'.png';
-   fig=`<figure class="paper-figure"><a class="paper-zoom" href="${png}" aria-label="Open original figure: ${escape(description)}"><img src="${png}" alt="${escape(description)}" width="${w}" height="${h}" loading="lazy"></a><figcaption><a href="/figure-credits/#${id}">${num ? `Fig. ${num} · source` : 'Figure · paper'}</a></figcaption></figure>`;
+   fig=`<figure class="paper-figure"><a class="paper-zoom" href="/figure-credits/#${id}" aria-label="Enlarge figure and view attribution: ${escape(description)}"><img src="${png}" alt="${escape(description)}" width="${w}" height="${h}" loading="lazy"></a></figure>`;
   }
   const link=url.includes('2608.15770')?`<a class="paper-external-figure" href="https://arxiv.org/pdf/2608.15770v1#page=7">Method · Algorithm 1 ↗</a>`:'';
   return `<li><article class="paper-card${fig?' with-figure':''}"><div class="paper-main"><h3><a ${before}href="${url}"${after}>${title}</a></h3><p class="paper-authors">${authors}</p><p class="paper-venue"><span>${venue}</span><small>${year}</small></p>${link}</div>${fig}</article></li>`;
@@ -138,7 +138,7 @@ const decoratePublications=(html)=>html.replace(/<li>\s*<a\b([^>]*?)href="([^"]+
 const paperJump=`<nav class="publication-jump" aria-label="Publication categories"><a href="#journals">Journals</a><a href="#conferences-and-workshops">Conferences &amp; Workshops</a><a href="#preprints">Preprints</a></nav>`;
 const pub=(await body(publications)).replace(/<h3>([^<]+)<\/h3>/g,(_,v)=>`<h2 id="${slug(v)}">${v}</h2>`);
 const publishedCards=decoratePublications(pub);
-const paperCredits=`<div class="rich-text"><ul>${figureRecords.map(([,id,num,description,source,credit,license])=>{ const {title,authors}=creditedPapers.get(id); return `<li id="${id}"><strong>${title}</strong><br>${authors}<br><a href="${escape(source)}">${num?`Figure ${num}: `:""}${escape(description)}</a> · ${license?`<a href="${escape(license)}">${escape(credit)}</a>`:escape(credit)}</li>`; }).join('')}</ul></div>`;
+const paperCredits=`<div class="rich-text"><ul>${figureRecords.map(([,id,num,description,source,credit,license])=>{ const {title,authors}=creditedPapers.get(id); return `<li id="${id}"><strong>${title}</strong><p><a href="/uploads/publication-${id}.png"><img src="/uploads/publication-${id}.png" alt="${escape(description)}" width="${figureDimensions[id][0]}" height="${figureDimensions[id][1]}" loading="lazy" style="max-width:100%;height:auto"></a></p><br>${authors}<br><a href="${escape(source)}">${num?`Figure ${num}: `:""}${escape(description)}</a> · ${license?`<a href="${escape(license)}">${escape(credit)}</a>`:escape(credit)}</li>`; }).join('')}</ul></div>`;
 const course=(await body(teaching)).replace('id="eth-zürich"','id="eth-zurich"');
 const conf=await body(conferences);
 const pages = [
