@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+const root=path.resolve(process.argv[2] ?? 'dist');
+const source=process.argv[3];
+const get=p=>fs.readFileSync(path.join(root,p),'utf8');
+const routes=['','experience/','education/','teaching/','publications/','conferences/'];
+const html = Object.fromEntries(routes.map(p=>[p,get(p+'index.html')]));
+for(const [p,body] of Object.entries(html)){
+ assert(body.includes('data-theme="elegant"'),p);
+ assert(body.includes('https://arishi-orra.github.io/'+p),p);
+ assert(!/Richard (?:Daniel|D\.) Sanchez|Greendale University|r\.sanchez@/.test(body),p+' contains demo material');
+ for(const uri of routes) assert(body.includes('href="/'+uri+'"'),p+' missing /'+uri);
+}
+const includes=(p,keys)=>keys.forEach(k=>assert(html[p].includes(k),p+' missing '+k));
+includes('', ['Academic CV','Quant Résumé','mailto:arishi.orra@math.ethz.ch','mailto:arishi.orra98@gmail.com','/images/arishi-orra.jpg','Prof.','Patrick Cheridito','Manoj Thakur','Ph.D. in Quantitative Finance']);
+includes('experience/', ['Postdoctoral Researcher','October 2026','Project Associate','Tata Consultancy Services']);
+includes('education/', ['Ph.D. in Quantitative Finance','M.Sc. in Applied Mathematics','University of Delhi','Robust and Adaptive Deep Reinforcement Learning Architectures for Financial Trading']);
+includes('teaching/', ['id="iit-mandi"','401-3915-73L','cas-ml-in-finance-and-insurance','MA-524','IC-112','IC-113','IC-252','DS-402','DS-401','CS-208','EE-530']);
+includes('publications/', ['id="journals"','id="conferences-and-workshops"','id="preprints"','10.1109/TETCI.2026.3738634','2608.15841']);
+assert.equal((html['publications/'].match(/<li>/g)||[]).length,13);
+includes('conferences/', ['id="presentations"','id="events-attended"','https://www.ieor.iitb.ac.in/lso2025/','Best Poster Presentation Award','https://doi.org/10.1007/978-981-19-6525-8_26']);
+for(const banned of ['socpros22.scrs.in','RAMD_GIAN_Brochure','himanshu-choudhary-1199','On this page']) assert(!html['conferences/'].includes(banned),banned);
+assert.equal((html['conferences/'].match(/<li>/g)||[]).length,12);
+for(const f of ['CV_Corporate.pdf','Quant_Resume.pdf','Arishi_Resume.pdf']){
+ const b=fs.readFileSync(path.join(root,'uploads',f));assert(b.subarray(0,5).toString()==='%PDF-');
+ if(source) assert(b.equals(fs.readFileSync(path.join(source,'static/uploads',f))),f+' changed');
+}
+const photo=fs.readFileSync(path.join(root,'images/arishi-orra.jpg'));
+if(source) assert(photo.equals(fs.readFileSync(path.join(source,'content/authors/admin/avatar.jpg'))),'headshot changed');
+for(const body of Object.values(html)){
+ for(const match of body.matchAll(/(?:href|src)="(\/[^"#?][^"#?]*)"/g)){
+  const f=path.join(root,match[1]);
+  assert(fs.existsSync(f),match[1]+' not found');
+ }
+}
+assert(!fs.existsSync(path.join(root,'content/gallery')),'demo gallery files included');
+console.log('Verified six routes, sections, 13 publications, 12 events, retained link decisions, original portrait and PDF files.');
