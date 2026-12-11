@@ -27,6 +27,9 @@ assert.deepEqual(featuredLinks,['https://doi.org/10.1109/TETCI.2026.3738634','ht
 const news=home.split('<ul class="home-news">')[1].split('</ul>')[0];
 assert.equal((news.match(/<li>/g)||[]).length,12);
 for(const key of ['2510.07099','s10115-025-02562-8','11227560','s44196-025-00875-8','2505.03760','Best Poster Presentation Award','10.1145/3677052.3698595']) assert(news.includes(key),key);
+const newsMonths=[...news.matchAll(/<time datetime="([0-9]{4}-[0-9]{2})"/g)].map(m=>m[1]);
+assert.equal(newsMonths.length,12);
+assert.deepEqual(newsMonths,[...newsMonths].sort().reverse());
 assert.equal((news.match(/Paper accepted/g)||[]).length,9);
 assert(!/appeared|presented|published/.test(news));
 assert(!news.includes('preprint') && news.includes('defended my'));
