@@ -27,6 +27,8 @@ assert.deepEqual(featuredLinks,['https://doi.org/10.1109/TETCI.2026.3738634','ht
 const news=home.split('<ul class="home-news">')[1].split('</ul>')[0];
 assert.equal((news.match(/<li>/g)||[]).length,12);
 for(const key of ['2510.07099','s10115-025-02562-8','11227560','s44196-025-00875-8','2505.03760','Best Poster Presentation Award','10.1145/3677052.3698595']) assert(news.includes(key),key);
+assert.equal((news.match(/Paper accepted/g)||[]).length,9);
+assert(!/appeared|presented|published/.test(news));
 assert(!news.includes('preprint') && news.includes('defended my'));
 for(const doi of ['10.1109/TETCI.2026.3738634','10.1109/TAI.2026.3686783','10.1007/s40745-026-00715-2']) assert(news.includes(doi),doi);
 assert(home.includes('/experience/#postdoctoral-researcher') && html['experience/'].includes('id="postdoctoral-researcher"'));
