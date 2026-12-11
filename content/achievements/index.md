@@ -34,4 +34,4 @@ menu:
 - **[GIAN Course on Risky Asset Models with Dependence](https://www.iitrpr.ac.in/math/GIAN-2023/RAMD_GIAN_Brochure.pdf)** · IIT Ropar, 2023
 - **[IEEE CIS Summer School on Deep Learning and Computational Intelligence](https://events.iiti.ac.in/ieee-cis-summer-school-2022/main)** · IIT Indore (online), 2022
 - **[Oxford Machine Learning Summer School (OxML)](https://www.oxfordml.school/2022)** · Online, 2022
-- **[Summer School on AI](https://cvit.iiit.ac.in/summerschool2022/)** · IIIT Hyderabad (online), 2022
+- **[Summer School on AI](https://www.iiit.ac.in/6th-summer-school-on-ai-18-july-19-august/)** · IIIT Hyderabad (online), 2022
