@@ -22,6 +22,8 @@ assert(!home.includes('class="bio-panel home-contact"')&&!home.includes('mailto:
 includes('contact/', ['HG F 42.1','Rämistrasse 101','8092 Zürich, Switzerland','mailto:arishi.orra@math.ethz.ch','mailto:arishi.orra98@gmail.com','https://people.math.ethz.ch/~arorra/contact']);
 assert(home.includes('/uploads/publication-stress.png') && home.includes('https://arxiv.org/abs/2510.07099'));
 assert.equal((home.match(/<article class="home-feature">/g)||[]).length,3);
+const featuredLinks=[...home.matchAll(/<article class="home-feature">.*?<h3><a href="([^"]+)"/gs)].map(m=>m[1]);
+assert.deepEqual(featuredLinks,['https://doi.org/10.1109/TETCI.2026.3738634','https://doi.org/10.1109/TAI.2026.3686783','https://arxiv.org/abs/2510.07099']);
 const news=home.split('<ul class="home-news">')[1].split('</ul>')[0];
 assert.equal((news.match(/<li>/g)||[]).length,5);
 assert(!news.includes('preprint') && news.includes('defended my'));
@@ -29,6 +31,7 @@ for(const doi of ['10.1109/TETCI.2026.3738634','10.1109/TAI.2026.3686783','10.10
 assert(home.includes('/experience/#postdoctoral-researcher') && html['experience/'].includes('id="postdoctoral-researcher"'));
 includes('experience/', ['Postdoctoral Researcher','October 2026','Project Associate','Tata Consultancy Services']);
 includes('education/', ['Ph.D. in Quantitative Finance','M.Sc. in Applied Mathematics','University of Delhi','Robust and Adaptive Deep Reinforcement Learning Architectures for Financial Trading']);
+assert(/id="ph-d-in-quantitative-finance"[^]*?August 2021 – August 2026/.test(html['education/']));
 includes('teaching/', ['id="iit-mandi"','401-3915-73L','cas-ml-in-finance-and-insurance','MA-524','IC-112','IC-113','IC-252','DS-402','DS-401','CS-208','EE-530']);
 includes('publications/', ['id="journals"','id="conferences-and-workshops"','id="preprints"','10.1109/TETCI.2026.3738634','2608.15841']);
 assert.equal((html['publications/'].match(/<li>/g)||[]).length,13);
