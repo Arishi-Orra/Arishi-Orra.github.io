@@ -13,7 +13,13 @@ for(const [p,body] of Object.entries(html)){
  for(const uri of routes) assert(body.includes('href="/'+uri+'"'),p+' missing /'+uri);
 }
 const includes=(p,keys)=>keys.forEach(k=>assert(html[p].includes(k),p+' missing '+k));
-includes('', ['Academic CV','Quant Résumé','mailto:arishi.orra@math.ethz.ch','mailto:arishi.orra98@gmail.com','/images/arishi-orra.jpg','Prof.','Patrick Cheridito','Manoj Thakur','Ph.D. in Quantitative Finance']);
+includes('', ['Academic CV','Quant Résumé','mailto:arishi.orra98@gmail.com','/images/arishi-orra.jpg','Prof.','Patrick Cheridito','Manoj Thakur']);
+const home=html[''];
+assert(!home.includes('arishi.orra@math.ethz.ch')&&!home.includes('class="bio-panel education-summary"'));
+const homeOrder=['research-interests','featured-research','news','contact'].map(id=>home.indexOf('id="'+id+'"'));
+assert(homeOrder[0]>=0 && homeOrder[0]<homeOrder[1] && homeOrder[1]<homeOrder[2] && homeOrder[2]<homeOrder[3]);
+assert(home.includes('/uploads/publication-stress.png') && home.includes('https://arxiv.org/abs/2510.07099'));
+assert(home.includes('/experience/#postdoctoral-researcher') && html['experience/'].includes('id="postdoctoral-researcher"'));
 includes('experience/', ['Postdoctoral Researcher','October 2026','Project Associate','Tata Consultancy Services']);
 includes('education/', ['Ph.D. in Quantitative Finance','M.Sc. in Applied Mathematics','University of Delhi','Robust and Adaptive Deep Reinforcement Learning Architectures for Financial Trading']);
 includes('teaching/', ['id="iit-mandi"','401-3915-73L','cas-ml-in-finance-and-insurance','MA-524','IC-112','IC-113','IC-252','DS-402','DS-401','CS-208','EE-530']);
