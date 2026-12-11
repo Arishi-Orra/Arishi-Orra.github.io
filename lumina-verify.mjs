@@ -20,9 +20,22 @@ includes('teaching/', ['id="iit-mandi"','401-3915-73L','cas-ml-in-finance-and-in
 includes('publications/', ['id="journals"','id="conferences-and-workshops"','id="preprints"','10.1109/TETCI.2026.3738634','2608.15841']);
 assert.equal((html['publications/'].match(/<li>/g)||[]).length,13);
 const publicationFigures=[...html['publications/'].matchAll(/<img src="(\/uploads\/publication-[^"]+\.png)"/g)].map(m=>m[1]);
-assert.equal(new Set(publicationFigures).size,12,'Twelve verified original paper figures');
+assert.equal(new Set(publicationFigures).size,13,'Thirteen verified original paper figures');
 for(const id of ['meta','forecast','deblur','reward','risk','cvar']) assert(publicationFigures.includes('/uploads/publication-'+id+'.png'),id);
-assert(!publicationFigures.includes('/uploads/publication-bary.png'));
+assert(publicationFigures.includes('/uploads/publication-bary.png'));
+assert(!html['publications/'].includes('class="publication-note"'));
+const captions=[...html['publications/'].matchAll(/<figcaption>(.*?)<\/figcaption>/g)].map(m=>m[1]);
+assert.equal(captions.length,13);
+assert(captions.every(v=>!v.includes('CC BY')&&!v.includes('<span>')));
+assert(!html['publications/'].includes('creativecommons.org/licenses'));
+const credits=get('figure-credits/index.html');
+assert(credits.includes('creativecommons.org/licenses'));
+for(const image of publicationFigures){
+ const id=image.match(/publication-(.+)\.png$/)[1];
+ assert(html['publications/'].includes('/figure-credits/#'+id),id);
+ assert(credits.includes('id="'+id+'"'),id);
+}
+for(const body of Object.values(html)) assert(!/<footer[^>]*>[^]*?creativecommons.org/.test(body));
 assert(html['publications/'].includes('Method · Algorithm 1'));
 assert(!html['publications/'].includes('/images/publications/'));
 for(const p of publicationFigures){
