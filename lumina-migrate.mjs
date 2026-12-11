@@ -188,14 +188,36 @@ const paperJump=`<nav class="publication-jump" aria-label="Publication categorie
 const pub=(await body(publications)).replace(/<h3>([^<]+)<\/h3>/g,(_,v)=>`<h2 id="${slug(v)}">${v}</h2>`);
 const publishedCards=decoratePublications(pub);
 const paperCredits=`<div class="rich-text"><ul>${figureRecords.map(([,id,num,description,source,credit,license])=>{ const {title,authors}=creditedPapers.get(id); return `<li id="${id}"><strong>${title}</strong><p><a href="/uploads/publication-${id}.png"><img src="/uploads/publication-${id}.png" alt="${escape(description)}" width="${figureDimensions[id][0]}" height="${figureDimensions[id][1]}" loading="lazy" style="max-width:100%;height:auto"></a></p><br>${authors}<br><a href="${escape(source)}">${num?`Figure ${num}: `:""}${escape(description)}</a> · ${license?`<a href="${escape(license)}">${escape(credit)}</a>`:escape(credit)}</li>`; }).join('')}</ul></div>`;
-const course=(await body(teaching)).replace('id="eth-zürich"','id="eth-zurich"');
-const conf=await body(conferences);
+
+const splitSections = html => [...html.matchAll(/<h2 id="([^"]+)">([^<]+)<\/h2>([\s\S]*?)(?=<h2\b|$)/g)];
+const courseSections = splitSections((await body(teaching)).replace('id="eth-zürich"','id="eth-zurich"'));
+const conferenceSections = splitSections(await body(conferences));
+assert.equal(courseSections.length,2);
+assert.equal(conferenceSections.length,2);
+const styledPanel = (id,title,inner,logo='') =>
+ `<section class="detail-panel" aria-labelledby="${id}"><header class="detail-heading">${logo}<h2 id="${id}">${title}</h2></header>${inner}</section>`;
+const course = courseSections.map(([,id,title,inner],i) => {
+ const logo = `<div class="org-tile"><img src="/uploads/institution-${i?'iit-mandi.png':'eth.svg'}" alt="" width="96" height="62"></div>`;
+ const styled = i ? inner.replace(/<li>(<a[\s\S]+?<\/a>) \(([^<]+)\)<\/li>/g,
+  '<li><span class="detail-title">$1</span><span class="detail-meta">$2</span></li>') : inner;
+ return styledPanel(id,title,styled,logo);
+}).join('');
+const conf = conferenceSections.map(([,id,title,inner]) => {
+ const styled = inner.replace(/<li><strong>([\s\S]*?)<\/strong> · ([\s\S]*?)<\/li>/g,(_,label,details) => {
+   const [,before,year,after] = details.match(/^([\s\S]*?)\b(20\d\d)([\s\S]*)$/) ?? [];
+   assert(year,'Missing year for '+label);
+   const meta = (before.replace(/[, ]+$/,'') + after).replace(/^\s*·\s*/,'');
+   return `<li><time class="event-year" datetime="${year}">${year}</time><div><strong class="detail-title">${label}</strong><div class="detail-meta">${meta.replace('Best Poster Presentation Award','<span class="poster-award">Best Poster Presentation Award</span>')}</div></div></li>`;
+ });
+ return styledPanel(id,title,styled);
+}).join('');
+
 const pages = [
   ['index','',hero],['experience','Experience',exp],['education','Education',edu],
-  ['teaching','Teaching',`<div class="rich-text grouped-list">${course}</div>`],
+  ['teaching','Teaching',`<div class="rich-text detail-layout teaching-details">${course}</div>`],
   ['publications','Publications',`<div class="rich-text publication-list">${paperJump}${publishedCards}</div>`],
   ['figure-credits','Figure credits',paperCredits],
-  ['conferences','Conferences & Workshops',`<div class="rich-text grouped-list">${conf}</div>`],
+  ['conferences','Conferences & Workshops',`<div class="rich-text detail-layout event-details">${conf}</div>`],
   ['contact','Contact',contact],
 ];
 for(const [file,title,fragment] of pages){
@@ -302,6 +324,25 @@ await writeFile('src/styles/arishi.css',`
 .degree-summary{margin:.7rem 0 0 7.15rem;border-top:1px solid var(--color-border);padding-top:.45rem}
 .experience-entry .rich-text p:last-child,.experience-entry .rich-text ul:last-child,.degree-summary .rich-text p:last-child{margin-bottom:0}
 @media(max-width:620px){.experience-entry,.degree-header{grid-template-columns:4.2rem minmax(0,1fr);gap:.65rem}.org-tile{width:4.2rem;height:3.15rem;padding:.25rem}.degree-summary{margin-left:0}.experience-entry .rich-text{overflow-wrap:anywhere}}
+
+.detail-layout{display:grid;gap:1rem;max-width:57rem}
+.detail-panel{min-width:0;background:var(--color-card-bg);border:1px solid var(--color-border);border-radius:.82rem;padding:clamp(.9rem,3vw,1.5rem)}
+.detail-heading{display:flex;align-items:center;gap:.8rem;margin:0 0 .8rem}
+.detail-panel .detail-heading h2{font-size:clamp(1.15rem,2.7vw,1.48rem);margin:0;line-height:1.25}
+.detail-panel .org-tile{width:4.4rem;height:2.9rem;flex:none}
+.detail-panel p:last-child{margin-bottom:0}
+.detail-panel ul{padding:0;list-style:none;margin:0}
+.detail-panel li{display:grid;gap:.2rem .9rem;margin:0;padding:.75rem 0;border-top:1px solid var(--color-border);align-items:baseline}
+.detail-panel li:last-child{padding-bottom:.12rem}
+.teaching-details li{grid-template-columns:minmax(0,1fr) auto}
+.event-details li{grid-template-columns:3.2rem minmax(0,1fr)}
+.detail-title{display:block;font-weight:600;line-height:1.4;color:var(--color-text)}
+.detail-title a{text-decoration:none;color:inherit}.detail-title a:hover{color:var(--color-accent);text-decoration:underline}
+.detail-meta{font-size:.86rem;line-height:1.45;color:var(--color-text-secondary)}
+.event-details .detail-meta{margin-top:.18rem}
+.event-year,.poster-award{display:inline-block;width:max-content;max-width:100%;border-radius:.4rem;padding:.15rem .4rem;background:color-mix(in srgb,var(--color-accent) 10%,transparent);color:var(--color-accent);font-size:.78rem;font-weight:600;line-height:1.45}
+@media(max-width:600px){.teaching-details li{grid-template-columns:1fr}.event-details li{grid-template-columns:2.8rem minmax(0,1fr);column-gap:.54rem}.detail-panel .org-tile{width:3.8rem;height:2.55rem}}
+
 .publication-list,.grouped-list{max-width:55rem}.publication-list ol li{padding:.55rem .15rem .7rem;border-bottom:1px solid var(--color-border)}.publication-list li a{font-weight:650}
 .publication-list li span{font-style:italic}.grouped-list h2,.publication-list h2{color:var(--color-text)}
 .search-trigger{font:600 .83rem/1 Inter,system-ui,sans-serif;min-height:42px;padding:.55rem;color:var(--color-accent)}
