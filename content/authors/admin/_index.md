@@ -54,7 +54,7 @@ interests:
   - Algorithmic Trading
 
 education:
-  - area: Ph.D. Computational Finance
+  - area: Ph.D. in Quantitative Finance
     institution: Indian Institute of Technology Mandi
     date_start: 2021-08-07
     date_end_year: 2026
@@ -162,3 +162,5 @@ languages:
 I am a postdoctoral researcher in the [Department of Mathematics at ETH Zürich](https://math.ethz.ch/), working under the supervision of Prof. [Patrick Cheridito](https://people.math.ethz.ch/~patrickc/). I am affiliated with [RiskLab Switzerland](https://risklab.ethz.ch/) and the [ETH FinsureTech Hub](https://finsuretech.ethz.ch/). My research focuses on risk-aware machine learning, particularly reinforcement learning for trading and portfolio optimization under market uncertainty.
 
 I completed my PhD at [IIT Mandi](https://www.iitmandi.ac.in/) in 2026 under the supervision of Prof. [Manoj Thakur](https://som.iitmandi.ac.in/people/faculty/manoj-thakur). My dissertation was titled *Robust and Adaptive Deep Reinforcement Learning Architectures for Financial Trading*.
+
+**ETH email:** [arishi.orra@math.ethz.ch](mailto:arishi.orra@math.ethz.ch)
