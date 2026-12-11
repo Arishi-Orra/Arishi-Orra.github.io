@@ -74,6 +74,12 @@ for(const p of publicationFigures){
 }
 
 includes('conferences/', ['id="presentations"','id="events-attended"','https://www.ieor.iitb.ac.in/lso2025/','Best Poster Presentation Award','https://doi.org/10.1007/978-981-19-6525-8_26']);
+for (const route of ['teaching/','conferences/']) {
+  assert.equal((html[route].match(/<section class="detail-panel"/g)||[]).length,2,route);
+}
+assert.equal((html['teaching/'].match(/class="detail-title"/g)||[]).length,8);
+assert.equal((html['conferences/'].match(/<time class="event-year"/g)||[]).length,12);
+assert.equal((html['conferences/'].match(/class="poster-award"/g)||[]).length,1);
 for(const banned of ['socpros22.scrs.in','RAMD_GIAN_Brochure','himanshu-choudhary-1199','On this page']) assert(!html['conferences/'].includes(banned),banned);
 assert.equal((html['conferences/'].match(/<li>/g)||[]).length,12);
 for(const f of ['CV_Corporate.pdf','Quant_Resume.pdf','Arishi_Resume.pdf']){
