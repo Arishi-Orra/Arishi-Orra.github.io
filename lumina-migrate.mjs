@@ -105,37 +105,34 @@ const edu=(await Promise.all(person.education.map(async e=>`<article class="time
 // Source figures, preserved as published images or crops of the figure only.
 // The website's general content license does not apply to these figures.
 const figureRecords = [
- ['10.1109/TAI.2026.3686783','cvar',4,'Risk–return trade-off at different risk appetites','https://erepo.uef.fi/handle/123456789/39926','© 2026 IEEE · author manuscript'],
  ['10.1007/s40745-026-00715-2','asset',1,'Architecture for stock pre-selection and portfolio optimization','https://link.springer.com/article/10.1007/s40745-026-00715-2/figures/1','Springer Nature · author reuse'],
- ['10.1007/s10115-025-02562-8','reward',2,'Cumulative returns on DJI for the reward-shaping method and baselines','https://link.springer.com/article/10.1007/s10115-025-02562-8/figures/2','Springer Nature · author reuse'],
- ['10.1007/s44196-025-00875-8','risk',4,'Cumulative wealth of RA-DRL and its comparison strategies','https://link.springer.com/article/10.1007/s44196-025-00875-8/figures/4','CC BY-NC-ND 4.0','https://creativecommons.org/licenses/by-nc-nd/4.0/'],
  ['2510.07099','stress',1,'Architecture of the diffusion-augmented reinforcement learning framework','https://arxiv.org/html/2510.07099v1#S3.F1','Author preprint'],
  ['11227560','finxplore',1,'Overall architecture of FinXplore','https://arxiv.org/html/2509.10531v1#S3.F1','Author preprint'],
  ['2505.03760','vol',1,'Volatility-guided asset selection and portfolio optimization workflow','https://arxiv.org/html/2505.03760v1#S3.F1','CC BY-NC-SA 4.0','https://creativecommons.org/licenses/by-nc-sa/4.0/'],
  ['10.1145/3677052.3698595','bayes',1,'Workflow of the Bayesian-optimized DREB algorithm','https://doi.org/10.1145/3677052.3698595','CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'],
- ['2608.15770','bary',1,'BRaG and baseline cumulative returns across four markets','https://arxiv.org/pdf/2608.15770v1#page=14','CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'],
  ['2608.15841','aux',1,'QUESTrader main network and question network','https://arxiv.org/pdf/2608.15841v1#page=12','CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'],
+ ['10.1109/TETCI.2026.3738634','meta',null,'Policy ensemble workflow: base agents, actor representations, wavelet decomposition and PPO','https://doi.org/10.1109/TETCI.2026.3738634','Author-provided figure'],
+ ['10.1109/TAI.2026.3686783','cvar',1,'Safe-REPAIR-CVaR architecture with actor, critic and cost networks','https://erepo.uef.fi/handle/123456789/39926','© 2026 IEEE · author manuscript'],
+ ['10.1007/s10115-025-02562-8','reward',1,'Reward-shaping framework using feedback from a human expert','https://link.springer.com/article/10.1007/s10115-025-02562-8/figures/1','Springer Nature · author reuse'],
+ ['10.1007/s44196-025-00875-8','risk',2,'RA-DRL architecture combining base-agent actions into risk-adjusted portfolio weights','https://link.springer.com/article/10.1007/s44196-025-00875-8/figures/2','CC BY-NC-ND 4.0','https://creativecommons.org/licenses/by-nc-nd/4.0/'],
+ ['10.1007/978-981-19-6525-8_26','forecast',1,'Workflow for the proposed hybrid trend-forecasting models','https://link.springer.com/chapter/10.1007/978-981-19-6525-8_26/figures/1','Author-provided excerpt · Springer Nature'],
+ ['10.1007/978-981-19-9225-4_35','deblur',4,'CT reconstruction and objective value after 200 ISTA iterations','https://link.springer.com/chapter/10.1007/978-981-19-9225-4_35/figures/4','Author-provided excerpt · Springer Nature'],
 ];
-const figureDimensions = {"cvar": [834, 684], "asset": [685, 348], "reward": [685, 363], "risk": [685, 250], "stress": [1142, 705], "finxplore": [1517, 700], "vol": [1211, 645], "bayes": [1262, 698], "bary": [1320, 919], "aux": [1316, 347]};
-const openFigureLinks = [
- ['10.1007/978-981-19-6525-8_26','View Fig. 1 at Springer','https://link.springer.com/chapter/10.1007/978-981-19-6525-8_26/figures/1'],
- ['10.1007/978-981-19-9225-4_35','View Fig. 6 at Springer','https://link.springer.com/chapter/10.1007/978-981-19-9225-4_35/figures/6'],
-];
+const figureDimensions = {"cvar": [1230, 738], "asset": [685, 348], "reward": [685, 443], "risk": [685, 250], "stress": [1142, 705], "finxplore": [1517, 700], "vol": [1211, 645], "bayes": [1262, 698], "aux": [1316, 347], "forecast": [675, 562], "deblur": [450, 269], "meta": [1141, 524]};
 const decoratePublications=(html)=>html.replace(/<li>\s*<a\b([^>]*?)href="([^"]+)"([^>]*?)>([\s\S]*?)<\/a>\.\s*([\s\S]*?)\s*<span>([\s\S]*?)<\/span>\s*,?\s*\((\d{4})\)\.\s*<\/li>/g,
  (_full,before,url,after,title,authors,venue,year)=>{
   const f=figureRecords.find(([key])=>url.includes(key));
-  const other=openFigureLinks.find(([key])=>url.includes(key));
   let fig='';
   if(f){
    const [,id,num,description,source,credit,license]=f;
    const [w,h]=figureDimensions[id];
    const png='/uploads/publication-'+id+'.png';
-   fig=`<figure class="paper-figure"><a class="paper-zoom" href="${png}" aria-label="Open original figure: ${escape(description)}"><img src="${png}" alt="${escape(description)}" width="${w}" height="${h}" loading="lazy"></a><figcaption><a href="${source}">Fig. ${num} · source</a><span>${license?`<a href="${license}">${credit}</a>`:escape(credit)}</span></figcaption></figure>`;
+   fig=`<figure class="paper-figure"><a class="paper-zoom" href="${png}" aria-label="Open original figure: ${escape(description)}"><img src="${png}" alt="${escape(description)}" width="${w}" height="${h}" loading="lazy"></a><figcaption><a href="${source}">${num ? `Fig. ${num} · source` : 'Figure · paper'}</a><span>${license?`<a href="${license}">${credit}</a>`:escape(credit)}</span></figcaption></figure>`;
   }
-  const link=other?`<a class="paper-external-figure" href="${other[2]}">${other[1]} ↗</a>`:'';
+  const link=url.includes('2608.15770')?`<a class="paper-external-figure" href="https://arxiv.org/pdf/2608.15770v1#page=7">Method · Algorithm 1 ↗</a>`:'';
   return `<li><article class="paper-card${fig?' with-figure':''}"><div class="paper-main"><h3><a ${before}href="${url}"${after}>${title}</a></h3><p class="paper-authors">${authors}</p><p class="paper-venue"><span>${venue}</span><small>${year}</small></p>${link}</div>${fig}</article></li>`;
  });
-const paperJump=`<nav class="publication-jump" aria-label="Publication categories"><a href="#journals">Journals</a><a href="#conferences-and-workshops">Conferences &amp; Workshops</a><a href="#preprints">Preprints</a></nav><p class="publication-note">Figures are from the linked papers or author manuscripts. Select an image to enlarge it; figure rights are separate from this site's license.</p>`;
+const paperJump=`<nav class="publication-jump" aria-label="Publication categories"><a href="#journals">Journals</a><a href="#conferences-and-workshops">Conferences &amp; Workshops</a><a href="#preprints">Preprints</a></nav><p class="publication-note">Thumbnails show the papers’ original method diagrams, with an illustration from the image deblurring paper. Select an image to enlarge it; figure rights are separate from this site's license.</p>`;
 const pub=(await body(publications)).replace(/<h3>([^<]+)<\/h3>/g,(_,v)=>`<h2 id="${slug(v)}">${v}</h2>`);
 const course=(await body(teaching)).replace('id="eth-zürich"','id="eth-zurich"');
 const conf=await body(conferences);
