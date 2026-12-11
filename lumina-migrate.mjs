@@ -111,6 +111,13 @@ const hero=`<section class="profile-card" aria-labelledby="profile-name">
 <li><time datetime="2026-10">October 2026</time><span>Our <a href="https://doi.org/10.1109/TAI.2026.3686783">paper on risk-constrained portfolio optimization</a> was accepted by IEEE Transactions on Artificial Intelligence and appears in its October issue.</span></li>
 <li><time datetime="2026-08">August 2026</time><span>I defended my <a href="/education/">PhD thesis</a>, <em>Robust and Adaptive Deep Reinforcement Learning Architectures for Financial Trading</em>, at IIT Mandi.</span></li>
 <li><time datetime="2026-08">August 2026</time><span>Our <a href="https://doi.org/10.1007/s40745-026-00715-2">paper on dynamic asset pre-selection</a> was published online in Annals of Data Science.</span></li>
+<li><time datetime="2025-12">December 2025</time><span>Our <a href="https://arxiv.org/abs/2510.07099">paper on diffusion-generated market stress scenarios</a> was featured at the NeurIPS Workshop on Generative AI in Finance.</span></li>
+<li><time datetime="2025-08">August 2025</time><span>Our <a href="https://doi.org/10.1007/s10115-025-02562-8">paper on shaping trading rewards with expert feedback</a> was published in Knowledge and Information Systems.</span></li>
+<li><time datetime="2025">June–July 2025</time><span>Our <a href="https://ieeexplore.ieee.org/document/11227560">FinXplore paper</a> appeared at the International Joint Conference on Neural Networks (IJCNN).</span></li>
+<li><time datetime="2025-05">May 2025</time><span>Our <a href="https://doi.org/10.1007/s44196-025-00875-8">paper on multi-reward reinforcement learning for portfolio optimization</a> was published in the International Journal of Computational Intelligence Systems.</span></li>
+<li><time datetime="2025-04">April 2025</time><span>I presented our <a href="https://arxiv.org/abs/2505.03760">paper on volatility-guided asset selection</a> at the Advances in Financial AI Workshop at ICLR.</span></li>
+<li><time datetime="2025">2025</time><span>Received the <strong>Best Poster Presentation Award</strong> at IIT Mandi’s Symposium on Mathematics and Its Applications.</span></li>
+<li><time datetime="2024-11">November 2024</time><span>I presented our <a href="https://doi.org/10.1145/3677052.3698595">paper on Bayesian optimization for trading ensembles</a> online at the ACM International Conference on AI in Finance (ICAIF).</span></li>
 </ul></section>`;
 const contact=`<div class="contact-layout">
 <section class="contact-card" aria-labelledby="contact-address"><h2 id="contact-address">Office</h2>
