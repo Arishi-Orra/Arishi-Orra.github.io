@@ -120,13 +120,20 @@ const hero=`<section class="profile-card" aria-labelledby="profile-name">
 <li><time datetime="2024-11" title="Conference month">November 2024</time><span>Paper accepted to the ACM International Conference on AI in Finance (ICAIF): <a href="https://doi.org/10.1145/3677052.3698595">Bayesian optimization for trading ensembles</a>.</span></li>
 </ul></section>`;
 const contact=`<div class="contact-layout">
-<section class="contact-card" aria-labelledby="contact-address"><h2 id="contact-address">Office</h2>
+<div class="contact-details">
+<section class="contact-card" aria-labelledby="contact-address">
+<header class="contact-office-head"><div class="org-tile"><img src="/uploads/institution-eth.svg" alt="" width="96" height="62"></div><h2 id="contact-address">Office</h2></header>
 <address><strong>Arishi Orra</strong><br>Department of Mathematics, ETH Zürich<br>HG F 42.1<br>Rämistrasse 101<br>8092 Zürich, Switzerland</address>
 <p><a href="https://math.ethz.ch/the-department/people.html?u=arorra">ETH directory and office map</a></p></section>
 <section class="contact-card" aria-labelledby="contact-email"><h2 id="contact-email">Email</h2>
-<dl><dt>ETH (preferred)</dt><dd><a href="mailto:arishi.orra@math.ethz.ch">arishi.orra@math.ethz.ch</a></dd><dt>Personal</dt><dd><a href="${escape(gmail)}">${escape(gmail.slice(7))}</a></dd></dl>
-<p><a href="https://people.math.ethz.ch/~arorra/contact">ETH contact page</a></p></section>
-</div>`;
+<dl><dt>Work</dt><dd><a href="mailto:arishi.orra@math.ethz.ch">arishi.orra@math.ethz.ch</a></dd><dt>Personal</dt><dd><a href="${escape(gmail)}">${escape(gmail.slice(7))}</a></dd></dl></section>
+</div>
+<section class="contact-card contact-map" aria-labelledby="contact-map-title">
+<div class="contact-map-head"><h2 id="contact-map-title">ETH Zürich Main Building</h2><span>Campus Zentrum</span></div>
+<iframe title="Interactive map of ETH Zürich’s main building" loading="lazy" referrerpolicy="no-referrer" src="https://www.openstreetmap.org/export/embed.html?bbox=8.5445%2C47.3746%2C8.5516%2C47.3783&amp;layer=mapnik&amp;marker=47.37645%2C8.54806"></iframe>
+<p><a href="https://www.openstreetmap.org/?mlat=47.37645&amp;mlon=8.54806#map=17/47.37645/8.54806">Open larger map</a></p>
+</section></div>`;
+
 // Affiliation marks are from the institutions' own websites; TCS uses a plain text tile.
 const orgMarks={
   'ETH Zürich':{image:'/uploads/institution-eth.svg',url:'https://ethz.ch/'},
@@ -292,10 +299,21 @@ await writeFile('src/styles/arishi.css',`
 .home-news li{display:grid;grid-template-columns:8.25rem minmax(0,1fr);gap:.3rem 1rem}
 .home-news time{color:var(--color-text-secondary);font-size:.85rem;font-weight:600;margin-top:.1rem}
 .home-news a,.contact-card a{color:var(--color-accent);text-decoration:underline;text-underline-offset:.2em;overflow-wrap:anywhere}
-.contact-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;max-width:57rem}
-.contact-card{padding:1.15rem 1.35rem;border:1px solid var(--color-border);border-radius:.7rem;background:var(--color-card-bg);min-width:0}
-.contact-card h2{margin:0 0 .6rem}.contact-card address{font-style:normal}.contact-card dt{font-weight:600}.contact-card dd{margin:0 0 .65rem}.contact-card p{margin:.8rem 0 0}
-@media(max-width:620px){.contact-layout{grid-template-columns:1fr}}
+.contact-layout{display:grid;grid-template-columns:minmax(15.5rem, .86fr) minmax(0,1.24fr);gap:1rem;max-width:57rem;align-items:stretch}
+.contact-details{display:grid;gap:.8rem;min-width:0}
+.contact-card{padding:clamp(.95rem,2.6vw,1.3rem);border:1px solid var(--color-border);border-radius:.82rem;background:var(--color-card-bg);min-width:0}
+[data-theme="elegant"] .contact-card h2{font-size:clamp(1.12rem,2.5vw,1.4rem);line-height:1.25;margin:0 0 .55rem}
+.contact-office-head{display:flex;align-items:center;gap:.7rem;margin-bottom:.6rem}
+.contact-office-head .org-tile{width:4rem;height:2.65rem;flex:none}
+[data-theme="elegant"] .contact-office-head h2,.contact-card dd:last-child{margin-bottom:0}
+.contact-card address{font-style:normal;line-height:1.55}.contact-card dt{font-weight:600;font-size:.86rem}.contact-card dd{margin:.1rem 0 .65rem}.contact-card p{margin:.65rem 0 0;font-size:.88rem}
+.contact-map{display:flex;flex-direction:column}
+.contact-map-head{margin-bottom:.75rem}
+[data-theme="elegant"] .contact-map-head h2{margin-bottom:.12rem}
+.contact-map-head span{color:var(--color-text-secondary);font-size:.89rem}
+.contact-map iframe{width:100%;flex:1 0 17rem;min-height:17rem;display:block;border:1px solid var(--color-border);border-radius:.55rem;background:#e8eeed}
+@media(max-width:690px){.contact-layout{grid-template-columns:1fr}.contact-map iframe{height:17rem}}
+
 @media(max-width:540px){.home-news li{grid-template-columns:1fr;gap:.1rem}.home-news{gap:.85rem}}
 .education-summary>div,.timeline-head{display:flex;justify-content:space-between;gap:.5rem 1.25rem;flex-wrap:wrap;align-items:baseline}
 .education-summary ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:.55rem}
