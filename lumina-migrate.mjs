@@ -31,7 +31,7 @@ const date = s => s ? new Intl.DateTimeFormat('en',{month:'long',year:'numeric',
 const slug = s => s.toLowerCase().normalize('NFKD').replace(/\p{Diacritic}/gu,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const titles = {
   '/':'About','/experience/':'Experience','/education/':'Education','/teaching/':'Teaching',
-  '/publications/':'Publications','/conferences/':'Conferences & Workshops',
+  '/publications/':'Publications','/conferences/':'Conferences & Workshops','/contact/':'Contact',
 };
 const academicPdf = '/uploads/CV_Corporate.pdf';
 const quantPdf = '/uploads/Quant_Resume.pdf';
@@ -45,7 +45,7 @@ assert(gmail?.startsWith('mailto:'));
 const config = {
   site:{title:person.title,description:'Postdoctoral researcher at ETH Zürich. Reinforcement learning for equity trading, portfolio optimization, and downside risk.',url:'https://arishi-orra.github.io',language:'en'},
   profile:{name:person.title,position:person.role,affiliation:'Department of Mathematics',university:'ETH Zürich',email:gmail.slice(7),avatar:'/images/arishi-orra.jpg',bio_short:'Reinforcement learning for trading and portfolio optimization.'},
-  social, pages:{about:true,experience:true,education:true,teaching:true,publications:true,conferences:true},
+  social, pages:{about:true,experience:true,education:true,teaching:true,publications:true,conferences:true,contact:true},
   theme:{cursor_spotlight:false,style:'elegant',palette:'emerald',random_theme:false,avatars:[]},
 };
 await writeFile('site.config.yml',yaml.stringify(config));
@@ -100,13 +100,26 @@ const hero=`<section class="profile-card" aria-labelledby="profile-name">
 <section class="bio-panel"><h2 id="research-interests">Research interests</h2><ul class="interest-list">${interests}</ul></section>
 <section class="bio-panel" aria-labelledby="featured-research"><h2 id="featured-research">Featured Research</h2>
 <article class="home-feature"><div><p class="date-label">NeurIPS GenAI in Finance Workshop · 2025</p><h3><a href="https://arxiv.org/abs/2510.07099">Diffusion-Augmented Reinforcement Learning for Robust Portfolio Optimization under Stress Scenarios</a></h3><p>We use a diffusion model to generate market stress scenarios and train a portfolio strategy to better handle downturns.</p></div>
-<a class="home-feature-image" href="/figure-credits/#stress" aria-label="Enlarge the research framework diagram"><img src="/uploads/publication-stress.png" alt="Diagram of the diffusion-augmented reinforcement learning framework" width="1142" height="705" loading="lazy"></a></article></section>
+<a class="home-feature-image" href="/figure-credits/#stress" aria-label="Enlarge the research framework diagram"><img src="/uploads/publication-stress.png" alt="Diagram of the diffusion-augmented reinforcement learning framework" width="1142" height="705" loading="lazy"></a></article>
+<article class="home-feature"><div><p class="date-label">IEEE Transactions on Artificial Intelligence · 2026</p><h3><a href="https://doi.org/10.1109/TAI.2026.3686783">A CVaR-Constrained Safe Reinforcement Learning Framework With Action Repair for Practical Portfolio Optimization</a></h3><p>We train a portfolio agent with a downside-risk constraint and repair its proposed allocations to respect practical investment limits.</p></div>
+<a class="home-feature-image" href="/figure-credits/#cvar" aria-label="Enlarge the safe reinforcement learning framework diagram"><img src="/uploads/publication-cvar.png" alt="Architecture of the Safe-REPAIR-CVaR framework" width="1230" height="738" loading="lazy"></a></article>
+<article class="home-feature"><div><p class="date-label">Annals of Data Science · 2026</p><h3><a href="https://doi.org/10.1007/s40745-026-00715-2">Dynamic Asset Pre-selection Guided Portfolio Optimization Using Deep Reinforcement Learning</a></h3><p>We screen stocks as market conditions change, then use reinforcement learning to allocate across the selected assets.</p></div>
+<a class="home-feature-image" href="/figure-credits/#asset" aria-label="Enlarge the asset pre-selection framework diagram"><img src="/uploads/publication-asset.png" alt="Architecture for dynamic asset screening and portfolio optimization" width="685" height="348" loading="lazy"></a></article></section>
 <section class="bio-panel" aria-labelledby="news"><h2 id="news">News</h2><ul class="home-news">
-<li><time datetime="2026-10">October 2026</time><span>Our <a href="https://doi.org/10.1109/TETCI.2026.3738634">paper on policy ensembles for financial trading</a> appeared in IEEE Transactions on Emerging Topics in Computational Intelligence.</span></li>
+<li><time datetime="2026-10">October 2026</time><span>Our <a href="https://doi.org/10.1109/TETCI.2026.3738634">paper on policy ensembles for financial trading</a> was accepted by IEEE Transactions on Emerging Topics in Computational Intelligence and is available in Early Access.</span></li>
 <li><time datetime="2026-10">October 2026</time><span>I joined the Department of Mathematics at ETH Zürich as a <a href="/experience/#postdoctoral-researcher">postdoctoral researcher</a>.</span></li>
-<li><time datetime="2026-08">August 2026</time><span>We posted two preprints on <a href="https://arxiv.org/abs/2608.15770">barycenter-based inverse reinforcement learning</a> and <a href="https://arxiv.org/abs/2608.15841">self-supervised auxiliary tasks for stock trading</a>.</span></li>
-</ul></section>
-<section class="bio-panel home-contact" aria-labelledby="contact"><h2 id="contact">Contact</h2><p><a href="${escape(gmail)}">${escape(gmail.slice(7))}</a></p></section>`;
+<li><time datetime="2026-10">October 2026</time><span>Our <a href="https://doi.org/10.1109/TAI.2026.3686783">paper on risk-constrained portfolio optimization</a> was accepted by IEEE Transactions on Artificial Intelligence and appears in its October issue.</span></li>
+<li><time datetime="2026-08">August 2026</time><span>I defended my <a href="/education/">PhD thesis</a>, <em>Robust and Adaptive Deep Reinforcement Learning Architectures for Financial Trading</em>, at IIT Mandi.</span></li>
+<li><time datetime="2026-08">August 2026</time><span>Our <a href="https://doi.org/10.1007/s40745-026-00715-2">paper on dynamic asset pre-selection</a> was published online in Annals of Data Science.</span></li>
+</ul></section>`;
+const contact=`<div class="contact-layout">
+<section class="contact-card" aria-labelledby="contact-address"><h2 id="contact-address">Office</h2>
+<address><strong>Arishi Orra</strong><br>Department of Mathematics, ETH Zürich<br>HG F 42.1<br>Rämistrasse 101<br>8092 Zürich, Switzerland</address>
+<p><a href="https://math.ethz.ch/the-department/people.html?u=arorra">ETH directory and office map</a></p></section>
+<section class="contact-card" aria-labelledby="contact-email"><h2 id="contact-email">Email</h2>
+<dl><dt>ETH (preferred)</dt><dd><a href="mailto:arishi.orra@math.ethz.ch">arishi.orra@math.ethz.ch</a></dd><dt>Personal</dt><dd><a href="${escape(gmail)}">${escape(gmail.slice(7))}</a></dd></dl>
+<p><a href="https://people.math.ethz.ch/~arorra/contact">ETH contact page</a></p></section>
+</div>`;
 const exp=(await Promise.all(person.work.map(async w=>`<article class="timeline-card" id="${slug(w.position)}"><div class="timeline-head"><div><h2>${escape(w.position.trim())}</h2><p><a href="${escape(w.company_url|| (w.company_name==='IIT Mandi'?'https://www.iitmandi.ac.in/':'https://www.tcs.com/'))}">${escape(w.company_name)}</a></p></div><p class="date-label">${date(w.date_start)} – ${date(w.date_end)}</p></div><div class="rich-text">${await md(w.summary.trim())}</div></article>`))).join('');
 const edu=(await Promise.all(person.education.map(async e=>`<article class="timeline-card" id="${slug(e.area)}"><div class="timeline-head"><div><h2>${escape(e.area)}</h2><p>${escape(e.institution)}</p></div><p class="date-label">${e.date_end_year ? String(e.date_start).slice(0,4)+' – '+e.date_end_year : date(e.date_start)+' – '+date(e.date_end)}</p></div><div class="rich-text">${await md(e.summary.trim())}</div></article>`))).join('');
 // Source figures, preserved as published images or crops of the figure only.
@@ -154,6 +167,7 @@ const pages = [
   ['publications','Publications',`<div class="rich-text publication-list">${paperJump}${publishedCards}</div>`],
   ['figure-credits','Figure credits',paperCredits],
   ['conferences','Conferences & Workshops',`<div class="rich-text grouped-list">${conf}</div>`],
+  ['contact','Contact',contact],
 ];
 for(const [file,title,fragment] of pages){
  const p=title?`<div class="page-header arishi-page-header"><h1>${escape(title)}</h1></div>`:'';
@@ -225,8 +239,11 @@ await writeFile('src/styles/arishi.css',`
 .home-news{display:grid;gap:.72rem;margin:.75rem 0 0;padding:0;list-style:none}
 .home-news li{display:grid;grid-template-columns:8.25rem minmax(0,1fr);gap:.3rem 1rem}
 .home-news time{color:var(--color-text-secondary);font-size:.85rem;font-weight:600;margin-top:.1rem}
-.home-news a,.home-contact a{color:var(--color-accent);text-decoration:underline;text-underline-offset:.2em;overflow-wrap:anywhere}
-.home-contact{border-bottom:0}
+.home-news a,.contact-card a{color:var(--color-accent);text-decoration:underline;text-underline-offset:.2em;overflow-wrap:anywhere}
+.contact-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;max-width:57rem}
+.contact-card{padding:1.15rem 1.35rem;border:1px solid var(--color-border);border-radius:.7rem;background:var(--color-card-bg);min-width:0}
+.contact-card h2{margin:0 0 .6rem}.contact-card address{font-style:normal}.contact-card dt{font-weight:600}.contact-card dd{margin:0 0 .65rem}.contact-card p{margin:.8rem 0 0}
+@media(max-width:620px){.contact-layout{grid-template-columns:1fr}}
 @media(max-width:540px){.home-news li{grid-template-columns:1fr;gap:.1rem}.home-news{gap:.85rem}}
 .education-summary>div,.timeline-head{display:flex;justify-content:space-between;gap:.5rem 1.25rem;flex-wrap:wrap;align-items:baseline}
 .education-summary ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:.55rem}

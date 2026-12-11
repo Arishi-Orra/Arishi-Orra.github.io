@@ -4,7 +4,7 @@ import path from 'node:path';
 const root=path.resolve(process.argv[2] ?? 'dist');
 const source=process.argv[3];
 const get=p=>fs.readFileSync(path.join(root,p),'utf8');
-const routes=['','experience/','education/','teaching/','publications/','conferences/'];
+const routes=['','experience/','education/','teaching/','publications/','conferences/','contact/'];
 const html = Object.fromEntries(routes.map(p=>[p,get(p+'index.html')]));
 for(const [p,body] of Object.entries(html)){
  assert(body.includes('data-theme="elegant"'),p);
@@ -13,12 +13,19 @@ for(const [p,body] of Object.entries(html)){
  for(const uri of routes) assert(body.includes('href="/'+uri+'"'),p+' missing /'+uri);
 }
 const includes=(p,keys)=>keys.forEach(k=>assert(html[p].includes(k),p+' missing '+k));
-includes('', ['Academic CV','Quant Résumé','mailto:arishi.orra98@gmail.com','/images/arishi-orra.jpg','Prof.','Patrick Cheridito','Manoj Thakur']);
+includes('', ['Academic CV','Quant Résumé','/images/arishi-orra.jpg','Prof.','Patrick Cheridito','Manoj Thakur']);
 const home=html[''];
 assert(!home.includes('arishi.orra@math.ethz.ch')&&!home.includes('class="bio-panel education-summary"'));
-const homeOrder=['research-interests','featured-research','news','contact'].map(id=>home.indexOf('id="'+id+'"'));
-assert(homeOrder[0]>=0 && homeOrder[0]<homeOrder[1] && homeOrder[1]<homeOrder[2] && homeOrder[2]<homeOrder[3]);
+const homeOrder=['research-interests','featured-research','news'].map(id=>home.indexOf('id="'+id+'"'));
+assert(homeOrder[0]>=0 && homeOrder[0]<homeOrder[1] && homeOrder[1]<homeOrder[2]);
+assert(!home.includes('class="bio-panel home-contact"')&&!home.includes('mailto:arishi.orra98@gmail.com'));
+includes('contact/', ['HG F 42.1','Rämistrasse 101','8092 Zürich, Switzerland','mailto:arishi.orra@math.ethz.ch','mailto:arishi.orra98@gmail.com','https://people.math.ethz.ch/~arorra/contact']);
 assert(home.includes('/uploads/publication-stress.png') && home.includes('https://arxiv.org/abs/2510.07099'));
+assert.equal((home.match(/<article class="home-feature">/g)||[]).length,3);
+const news=home.split('<ul class="home-news">')[1].split('</ul>')[0];
+assert.equal((news.match(/<li>/g)||[]).length,5);
+assert(!news.includes('preprint') && news.includes('defended my'));
+for(const doi of ['10.1109/TETCI.2026.3738634','10.1109/TAI.2026.3686783','10.1007/s40745-026-00715-2']) assert(news.includes(doi),doi);
 assert(home.includes('/experience/#postdoctoral-researcher') && html['experience/'].includes('id="postdoctoral-researcher"'));
 includes('experience/', ['Postdoctoral Researcher','October 2026','Project Associate','Tata Consultancy Services']);
 includes('education/', ['Ph.D. in Quantitative Finance','M.Sc. in Applied Mathematics','University of Delhi','Robust and Adaptive Deep Reinforcement Learning Architectures for Financial Trading']);
