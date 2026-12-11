@@ -7,11 +7,16 @@ aliases:
 share: false
 pager: false
 reading_time: false
+toc: false
 menu:
   main:
     name: "Conferences & Workshops"
     weight: 50
 ---
+
+<style>
+  nav.hb-toc { display: none !important; }
+</style>
 
 ## Presentations
 
