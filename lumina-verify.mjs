@@ -86,7 +86,8 @@ assert.equal((html['conferences/'].match(/<time class="event-year"/g)||[]).lengt
 assert.equal((html['conferences/'].match(/class="poster-award"/g)||[]).length,1);
 for(const banned of ['socpros22.scrs.in','RAMD_GIAN_Brochure','himanshu-choudhary-1199','On this page']) assert(!html['conferences/'].includes(banned),banned);
 assert.equal((html['conferences/'].match(/<li>/g)||[]).length,12);
-for(const f of ['CV_Corporate.pdf','Quant_Resume.pdf','Arishi_Resume.pdf']){
+assert(!fs.existsSync(path.join(root,'uploads','Arishi_Resume.pdf')), 'Legacy résumé must not be published');
+for(const f of ['CV_Corporate.pdf','Quant_Resume.pdf']){
  const b=fs.readFileSync(path.join(root,'uploads',f));assert(b.subarray(0,5).toString()==='%PDF-');
  if(source) assert(b.equals(fs.readFileSync(path.join(source,'static/uploads',f))),f+' changed');
 }
